@@ -198,9 +198,18 @@
       for (let cursor = index + 1; cursor < end; cursor += 1) {
         const inner = tokens[cursor];
         if (inner.type === 'inline' && inner.children) {
-          credits.push.apply(credits, annotateSourceCredits(inner.children));
+          const sources = annotateSourceCredits(inner.children);
+          credits.push.apply(credits, sources);
           text.push(inlineText(inner.children));
           collectReadableLinks(inner.children, links);
+          if (inner.children[0]?.type === 'link_open' && inner.children.at(-1)?.type === 'em_close') {
+            // Title and publication credit occupy separate lines in the reader.
+            inner.children.forEach(function (child, i, children) {
+              if (child.type !== 'text') return;
+              if (children[i - 1]?.type === 'link_close') child.content = child.content.replace(/^ — /, ' ');
+              if (children[i + 1]?.type === 'em_open') child.content = child.content.replace(/ — $/, ' ');
+            });
+          }
         } else if (inner.type === 'link_open') {
           const href = inner.attrGet('href');
           if (href) links.push(href);
@@ -216,6 +225,10 @@
       // A nested list belongs to its outer row; only the outer row is a card.
       index = end;
     }
+  }
+
+  function headingText(title) {
+    return title.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D]+\s*/u, '');
   }
 
   function renderEdition(markdown, renderer) {
@@ -241,7 +254,8 @@
         const section = { id: 'section-' + sections.length, title: text, blocks: [], highlight: /today[’']s highlights|bio\s*[×x]\s*ai highlights/i.test(text), wikipedia: /\bWikipedia\b|维基百科/i.test(text) };
         sections.push(section);
         current = section.blocks;
-      } else if (first.type === 'paragraph_open' && /^🗑️?/.test(text.trim())) {
+      } else if (first.type === 'paragraph_open' && (/^🗑️?/.test(text.trim()) ||
+          (current === intro && /^☀️?\s*\*{0,2}Morning digest/.test(text.trim())))) {
         notes.push(block);
       } else {
         if (first.type === 'paragraph_open' && /^⚠️?/.test(text.trim())) first.attrSet('class', 'source-warning');
@@ -260,7 +274,7 @@
       const entryLabel = /\bGitHub\b/i.test(section.title) ? ' grouped entries' : ' entries';
       const badge = section.highlight ? '' : '<span class="section-count" aria-label="' + count + entryLabel + '">' + count + '</span>';
       const attributed = section.blocks.some(function (block) { return block.some(function (token) { return token.type === 'list_item_open' && token.attrGet('data-source-id'); }); });
-      return '<section class="' + classes + '" data-title="' + escapeHtml(section.title) + '" data-count="' + count + '"' + (attributed ? ' data-attributed="true"' : '') + ' aria-labelledby="' + section.id + '"><h2 id="' + section.id + '">' + escapeHtml(section.title) + badge + '</h2>' + renderBlocks(section.blocks) + '</section>';
+      return '<section class="' + classes + '" data-title="' + escapeHtml(section.title) + '" data-count="' + count + '"' + (attributed ? ' data-attributed="true"' : '') + ' aria-labelledby="' + section.id + '"><h2 id="' + section.id + '">' + escapeHtml(headingText(section.title)) + badge + '</h2>' + renderBlocks(section.blocks) + '</section>';
     };
     const introduction = renderBlocks(intro);
     return (introduction.trim() ? '<div class="edition-intro prose">' + introduction + '</div>' : '') +
@@ -280,7 +294,7 @@
     request: 0, renderer: null, rendererPromise: null, editions: new Map(),
     readMarks: {}, unreadOnly: false,
   };
-  const dateFormat = new Intl.DateTimeFormat('en', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  const dateFormat = new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
   const shortDateFormat = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
   function formatDate(date, short) { return (short ? shortDateFormat : dateFormat).format(new Date(date + 'T12:00:00Z')); }
@@ -290,12 +304,16 @@
     const images = Array.from(element.querySelectorAll('img')).map(function (image) { return image.alt; }).join(' ');
     return normalized(element.textContent + ' ' + images);
   }
+  const creditsByRow = new WeakMap();
   function rowSources(row) {
+    if (creditsByRow.has(row)) return creditsByRow.get(row);
     const sources = new Map();
     row.querySelectorAll('a[data-source-credit]').forEach(function (link) {
       sources.set(link.dataset.sourceCredit, { id: 'source:' + link.dataset.sourceCredit, title: link.textContent });
     });
-    return Array.from(sources.values());
+    const credits = Array.from(sources.values());
+    creditsByRow.set(row, credits);
+    return credits;
   }
   function editionUrl(date) { const url = new URL(siteRoot); url.searchParams.set('date', date); return url; }
   function showStatus(message, error) {
@@ -353,17 +371,17 @@
     if (!button) return;
     button.setAttribute('aria-pressed', read ? 'true' : 'false');
     button.title = read ? 'Mark as unread' : 'Mark as read';
-    const glyph = button.querySelector('.read-glyph');
-    if (glyph) glyph.textContent = read ? '✓' : '○';
+    button.setAttribute('aria-label', button.title + ': ' + row.dataset.searchText.slice(0, 80));
   }
 
   function updateReadControls() {
     const rows = Array.from(byId('digest').querySelectorAll('.readable-item'));
-    const unread = rows.filter(function (row) { return !isRead(row.dataset.readKey); }).length;
+    const unread = new Set(rows.map(row => row.dataset.readKey).filter(key => !isRead(key))).size;
     const filter = byId('unread-filter');
     if (filter) {
       const count = filter.querySelector('.read-count');
       if (count) count.textContent = String(unread);
+      filter.setAttribute('aria-label', 'Unread only (' + unread + ')');
       filter.setAttribute('aria-pressed', state.unreadOnly ? 'true' : 'false');
       filter.disabled = rows.length === 0;
     }
@@ -385,14 +403,7 @@
         button.className = 'read-toggle';
         button.setAttribute('aria-pressed', 'false');
         button.title = 'Mark as read';
-        const glyph = document.createElement('span');
-        glyph.className = 'read-glyph';
-        glyph.setAttribute('aria-hidden', 'true');
-        glyph.textContent = '○';
-        const label = document.createElement('span');
-        label.className = 'sr-only';
-        label.textContent = 'Read';
-        button.append(glyph, label);
+        button.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>';
         button.addEventListener('click', function (event) {
           event.preventDefault();
           event.stopPropagation();
@@ -428,6 +439,7 @@
   }
 
   function initializeTheme() {
+    byId('appearance').hidden = false;
     let theme = 'system';
     try { theme = root.localStorage.getItem('digest-theme') || theme; } catch (_) { /* Storage may be unavailable in private browsing. */ }
     if (!['system', 'light', 'dark'].includes(theme)) theme = 'system';
@@ -526,23 +538,68 @@
   function renderFilters() {
     const filters = byId('source-filters');
     filters.replaceChildren();
-    const entries = [{ id: 'all', title: 'All sources', count: null }].concat(state.sources);
-    entries.forEach(function (source) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'source-filter';
-      button.dataset.source = source.id;
-      button.setAttribute('aria-pressed', source.id === state.source ? 'true' : 'false');
-      button.textContent = source.title;
-      if (source.count !== null) {
-        const count = document.createElement('span');
-        count.textContent = String(source.count);
-        button.append(count);
-      }
-      button.addEventListener('click', function () { state.source = source.id; applyFilters(); });
-      filters.append(button);
+    filters.add(new Option('All sources', 'all'));
+    state.sources.forEach(function (source) {
+      filters.add(new Option(headingText(source.title) + ' (' + source.count + ')', source.id));
     });
     byId('reading-controls').hidden = false;
+  }
+
+  function renderContents() {
+    const visible = state.sections.filter(section => !section.element.hidden);
+    const first = pattern => visible.find(section => pattern.test(section.title))?.id;
+    const links = [
+      ['Highlights', visible.find(section => section.highlight)?.id],
+      ['Research', first(/Single-cell|Variants? &|Variant Calling|Immunotherapy|Bio × AI reading/i)],
+      ['Learning', first(/Learning/i) || 'courses'],
+      ['Jobs', first(/Jobs, internships/i) || 'boards'],
+      ['GitHub', first(/GitHub|Watched|Organizations/i)],
+      ['Wikipedia', first(/Wikipedia|维基百科/i)],
+    ];
+    const nav = byId('contents');
+    nav.replaceChildren();
+    for (const [label, id] of links) {
+      if (!id) continue;
+      const link = document.createElement('a');
+      link.href = '#' + id;
+      link.textContent = label;
+      link.addEventListener('click', function () {
+        const target = byId(id);
+        if (target.matches('details')) target.open = true;
+      });
+      nav.append(link);
+    }
+    nav.hidden = false;
+    markCurrentSection();
+  }
+
+  function markCurrentSection() {
+    const nav = byId('contents');
+    if (nav.hidden) return;
+    let current = null;
+    let nearest = -Infinity;
+    const line = nav.parentElement.getBoundingClientRect().bottom + 65;
+    const atEnd = root.scrollY + root.innerHeight >= document.documentElement.scrollHeight - 1;
+    for (const link of nav.children) {
+      const target = byId(link.hash.slice(1));
+      if (target.matches('details:not([open])')) continue;
+      const top = target.getBoundingClientRect().top;
+      // On quiet days the library and boards follow Wikipedia. Near the end
+      // of the page their headings cannot scroll up to the sticky index.
+      if (atEnd && link.hash === root.location.hash && top >= 0 && top < root.innerHeight) {
+        current = link;
+        break;
+      }
+      if (!current) current = link;
+      if (top <= line && top > nearest) {
+        current = link;
+        nearest = top;
+      }
+    }
+    for (const link of nav.children) {
+      if (link === current && !link.hasAttribute('aria-current')) link.setAttribute('aria-current', 'location');
+      if (link !== current) link.removeAttribute('aria-current');
+    }
   }
 
   function filterSection(section, query, selectedSource) {
@@ -597,7 +654,7 @@
     state.sections.forEach(function (section) {
       const selectedSource = state.source.startsWith('source:') ? state.source : '';
       const allowed = state.source === 'all' || section.id === state.source || (!section.highlight && section.attributed && Boolean(selectedSource));
-      const matches = filterSection(section.element, query, section.attributed ? selectedSource : '');
+      const matches = allowed ? filterSection(section.element, query, section.attributed ? selectedSource : '') : 0;
       section.element.hidden = !allowed || matches === 0;
       if (!section.element.hidden) {
         visibleEntries += matches;
@@ -617,9 +674,11 @@
     }
     const notes = byId('digest').querySelector('.selection-notes');
     if (notes) notes.hidden = state.source !== 'all' || (Boolean(query) && !normalized(notes.textContent).includes(query));
-    byId('source-filters').querySelectorAll('button').forEach(function (button) { button.setAttribute('aria-pressed', button.dataset.source === state.source ? 'true' : 'false'); });
+    renderContents();
+    byId('filters').classList.toggle('active', state.source !== 'all');
     const filtering = Boolean(query) || state.source !== 'all' || state.unreadOnly;
-    byId('filter-summary').textContent = filtering ? visibleEntries + ' matching ' + (visibleEntries === 1 ? 'entry' : 'entries') + ' · ' + visibleSources.size + (visibleSources.size === 1 ? ' source' : ' sources') : 'Search and source filters apply to this edition.';
+    const sourceLabel = state.source === 'all' ? visibleSources.size + (visibleSources.size === 1 ? ' source' : ' sources') : headingText(state.sources.find(source => source.id === state.source).title);
+    byId('filter-summary').textContent = filtering ? visibleEntries + ' matching ' + (visibleEntries === 1 ? 'entry' : 'entries') + ' · ' + sourceLabel : '';
     const noResults = byId('no-results');
     noResults.textContent = state.unreadOnly
       ? 'No unread entries match this view. Turn off Unread only to see everything.'
@@ -655,6 +714,7 @@
     const request = ++state.request;
     updateEditionHeading(date);
     byId('digest').replaceChildren();
+    byId('contents').hidden = true;
     byId('reading-controls').hidden = true;
     byId('no-results').hidden = true;
     byId('markdown-link').hidden = true;
@@ -688,6 +748,9 @@
 
   function navigate(date) {
     if (!isValidDate(date)) { showStatus('Choose a valid edition date.', true); return; }
+    byId('archive').open = false;
+    byId('main').focus({ preventScroll: true });
+    root.scrollTo(0, 0);
     root.history.pushState({ date: date }, '', editionUrl(date));
     loadEdition(date);
   }
@@ -697,6 +760,28 @@
   async function start() {
     state.readMarks = loadReadMarks();
     initializeTheme();
+    for (const panel of [byId('archive'), byId('filters')]) {
+      document.addEventListener('click', function (event) {
+        if (!panel.contains(event.target)) panel.open = false;
+      });
+      panel.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+          panel.open = false;
+          panel.querySelector('summary').focus();
+        }
+      });
+    }
+    byId('source-filters').addEventListener('change', function (event) {
+      state.source = event.target.value;
+      byId('filters').open = false;
+      byId('filters').querySelector('summary').focus();
+      applyFilters();
+    });
+    byId('reset').addEventListener('click', function () {
+      byId('filters').open = false;
+      hydrateEdition();
+      byId('search').focus();
+    });
     byId('date-form').hidden = false;
     byId('date-form').addEventListener('submit', function (event) { event.preventDefault(); navigate(byId('edition-date').value); });
     byId('unread-filter').addEventListener('click', function () {
@@ -718,6 +803,10 @@
       if (event.button === 1) markReadFromLink(event);
     });
     byId('search').addEventListener('input', applyFilters);
+    root.addEventListener('scroll', markCurrentSection, { passive: true });
+    root.addEventListener('hashchange', markCurrentSection);
+    byId('courses').addEventListener('toggle', markCurrentSection);
+    byId('boards').addEventListener('toggle', markCurrentSection);
     document.addEventListener('keydown', function (event) {
       const target = event.target;
       if (event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey && !byId('reading-controls').hidden && !target.matches('input, textarea, select') && !target.isContentEditable) {
@@ -725,7 +814,10 @@
         byId('search').focus();
       }
     });
-    root.addEventListener('popstate', function () { const date = requestedDate() || state.dates[0]; if (date) loadEdition(date); });
+    root.addEventListener('popstate', function () {
+      const date = requestedDate() || state.dates[0];
+      if (date && date !== state.selected) loadEdition(date);
+    });
     const requested = requestedDate();
     if (requested !== null && !isValidDate(requested)) { showStatus('This edition link has an invalid date. Choose a date or open a recent edition.', true); return; }
     let initial;
