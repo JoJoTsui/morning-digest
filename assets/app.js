@@ -158,7 +158,7 @@
 
   function collectReadableLinks(tokens, links) {
     (tokens || []).forEach(function (token) {
-      if (token.type === 'link_open' && !token.attrGet('data-source-credit')) {
+      if (token.type === 'link_open' && !token.attrGet('data-source-credit') && !token.attrGet('data-raw-url')) {
         const href = token.attrGet('href');
         if (href) links.push(href);
       }
@@ -186,6 +186,54 @@
     return credits;
   }
 
+  function annotateRawUrls(tokens) {
+    (tokens || []).forEach(function (token) {
+      if (token.type === 'link_open' && token.attrGet('title') === 'digest-raw-url') {
+        token.attrJoin('class', 'raw-url');
+        token.attrSet('data-raw-url', 'true');
+        token.attrSet('title', token.attrGet('href') || '');
+      }
+      if (token.children) annotateRawUrls(token.children);
+    });
+  }
+
+  function wrapInlineTokens(tokens, start, end, className) {
+    if (end <= start) return;
+    const Token = tokens[start].constructor;
+    const open = new Token('span_open', 'span', 1);
+    const close = new Token('span_close', 'span', -1);
+    open.attrs = [['class', className]];
+    tokens.splice(end, 0, close);
+    tokens.splice(start, 0, open);
+  }
+
+  function structureArticleSummary(tokens) {
+    const titleClose = tokens.findIndex(token => token.type === 'link_close');
+    let metaOpen = tokens.findIndex(token => token.type === 'em_open');
+    const rawOpen = tokens.findIndex(token => token.type === 'link_open' && token.attrGet('data-raw-url'));
+    if (titleClose < 0 || metaOpen <= titleClose || rawOpen < metaOpen) return;
+    let rawClose = tokens.findIndex((token, index) => index > rawOpen && token.type === 'link_close');
+    const metaClose = tokens.findIndex((token, index) => index > rawClose && token.type === 'em_close');
+    if (rawClose < 0 || metaClose < 0) return;
+
+    // Keep the title, concise summary, and source action as separate visual
+    // blocks. These are renderer tokens, not raw HTML from an edition.
+    const firstSummaryToken = tokens[titleClose + 1];
+    const lastSummaryToken = tokens[metaOpen - 1];
+    if (firstSummaryToken?.type === 'text') firstSummaryToken.content = firstSummaryToken.content.replace(/^\s+/, '');
+    if (lastSummaryToken?.type === 'text') lastSummaryToken.content = lastSummaryToken.content.replace(/\s+$/, '');
+    wrapInlineTokens(tokens, titleClose + 1, metaOpen, 'article-summary');
+    metaOpen = tokens.findIndex(token => token.type === 'em_open');
+    rawClose = tokens.findIndex((token, index) => index > metaOpen && token.type === 'link_close');
+    tokens[metaOpen].attrJoin('class', 'article-meta');
+    const separator = tokens[rawClose + 1];
+    if (separator?.type === 'text') separator.content = separator.content.replace(/^\s*·\s*/, '');
+    const updatedMetaClose = tokens.findIndex((token, index) => index > rawClose && token.type === 'em_close');
+    if (tokens.slice(rawClose + 1, updatedMetaClose).some(token => token.type !== 'text' || token.content.trim())) {
+      wrapInlineTokens(tokens, rawClose + 1, updatedMetaClose, 'article-credits');
+    }
+  }
+
   function annotateReadableItems(tokens) {
     for (let index = 0; index < tokens.length; index += 1) {
       const token = tokens[index];
@@ -199,6 +247,7 @@
         const inner = tokens[cursor];
         if (inner.type === 'inline' && inner.children) {
           const sources = annotateSourceCredits(inner.children);
+          annotateRawUrls(inner.children);
           credits.push.apply(credits, sources);
           text.push(inlineText(inner.children));
           collectReadableLinks(inner.children, links);
@@ -209,6 +258,7 @@
               if (children[i - 1]?.type === 'link_close') child.content = child.content.replace(/^ — /, ' ');
               if (children[i + 1]?.type === 'em_open') child.content = child.content.replace(/ — $/, ' ');
             });
+            structureArticleSummary(inner.children);
           }
         } else if (inner.type === 'link_open') {
           const href = inner.attrGet('href');

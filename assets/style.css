@@ -249,6 +249,41 @@ kbd {
   font-style: normal;
 }
 .prose li a.source-credit { color: inherit; text-decoration: underline; text-decoration-color: var(--line) }
+.prose li .article-summary {
+  display: block;
+  max-width: 68ch;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.prose li[data-source-id] > em.article-meta:last-of-type,
+.highlights li > em.article-meta:last-of-type {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem .9rem;
+  margin-top: .85rem;
+  padding-top: .7rem;
+  border-top: 1px solid var(--line);
+  line-height: 1.4;
+}
+.prose li a.raw-url {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  max-width: 100%;
+  padding: .32rem .6rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--text);
+  font-size: .75rem;
+  font-weight: 650;
+  line-height: 1.25;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.prose li a.raw-url:hover { color: var(--accent); border-color: var(--accent) }
+.article-credits { flex: 1 1 15rem; color: var(--muted); font-size: .78rem }
 .prose li a:hover { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: currentColor }
 .prose li.is-read, .prose li.is-read > a:not(:hover) { color: var(--muted) }
 .read-toggle {
