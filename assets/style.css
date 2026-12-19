@@ -144,7 +144,7 @@ main:focus, #digest:focus { outline: none }
 /* The edition is a finished run in a console: a status band reports it, a tab
    rail says where the reader stands, and every section is a labelled block of
    log lines. app.js names each section's line in data-line and uses the same
-   registry for the tabs, so the swatches here and in the rail always agree. */
+   registry for the tabs, so the rules here and in the rail always agree. */
 [data-line="highlights"] { --line: var(--line-highlights) }
 [data-line="research"] { --line: var(--line-research) }
 [data-line="learning"] { --line: var(--line-learning) }
@@ -245,10 +245,16 @@ h1::after {
   font: 500 .8rem/1.3 var(--mono);
 }
 .index-bar:not(:has(> :not([hidden]))) { display: none }
-#contents { display: flex; gap: .25rem; min-width: 0 }
+#contents { display: flex; flex: 1 1 auto; gap: .25rem; min-width: 0 }
+/* Each tab takes an equal share of the rail, or its label width where the row
+   is full, so its rule is a bar the eye can follow from the label down to the
+   section, not a tick under a word. */
 #contents a {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  max-width: 9rem;
   min-height: 2.25rem;
   padding-inline: .6rem;
   border-bottom: 2px solid var(--line, var(--muted));
@@ -427,26 +433,18 @@ kbd {
 .read-toggle[aria-pressed="true"] path { stroke: var(--paper) }
 .highlights { margin-top: 1.6rem }
 .highlights h2, .source-section h2 {
-  position: relative;
   display: flex;
   align-items: baseline;
   gap: .5rem;
   padding-bottom: .6rem;
-  border-bottom: 1px solid var(--hair);
   font: 700 clamp(1.4rem, 2.1vw, 1.75rem)/1.1 var(--display);
   letter-spacing: -.02em;
 }
 .highlights h2 { font-size: 1.4rem }
-/* A section's colour sits on the rule under its name, never in a dot before it. */
-.highlights h2::before, .source-section h2::before, .reference summary::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -1px;
-  width: 2.5rem;
-  height: 2px;
-  background: var(--line, var(--muted));
-}
+/* A section's colour is the rule under its name, and the rule runs the whole
+   width of the heading, so the title and the entries below it read as two
+   things. A section with no line keeps the hairline colour. */
+.highlights h2, .source-section h2, .reference summary { border-bottom: 2px solid var(--line, var(--hair)) }
 .highlights > ul {
   --gap: clamp(2rem, 4.5vw, 3.75rem);
   margin-top: 1.25rem;
@@ -541,9 +539,7 @@ kbd {
 }
 details[open]:is(.selection-notes, .reference details) > summary::after { transform: rotate(225deg) }
 .reference summary {
-  position: relative;
   padding: 1rem 0 .85rem;
-  border-bottom: 1px solid var(--hair);
   font: 700 1.3rem/1.25 var(--display);
   letter-spacing: -.015em;
   color: var(--ink);
@@ -572,17 +568,16 @@ footer {
 footer a { color: var(--text) }
 .back-top { margin-left: auto }
 @media (max-width: 68rem) {
-  #contents { gap: .15rem }
-  #reading-controls { gap: .3rem }
-  .search-wrap input { width: 7rem }
-  kbd { display: none }
-}
-@media (max-width: 59rem) {
+  /* Below this width the row has no slack for tab bars (measured at 960px:
+     472px of rail for 473px of labels), so the rail stacks and each tab takes
+     a share of the full width. */
   html { scroll-padding-top: 7rem }
   .index-bar { flex-direction: column; align-items: stretch; gap: .35rem }
-  #reading-controls { justify-content: space-between }
+  #contents { gap: .15rem }
+  #reading-controls { justify-content: space-between; gap: .3rem }
   .search-wrap { flex: 1 }
   .search-wrap input { width: 100% }
+  kbd { display: none }
 }
 @media (max-width: 46rem) {
   :root { --column: 94% }
@@ -597,7 +592,9 @@ footer a { color: var(--text) }
   .filter-panel { right: -4.8rem; max-width: 87vw }
   .index-bar { font-size: .75rem }
   #contents { overflow-x: auto; scrollbar-width: thin; padding-inline: .25rem; margin-inline: -.25rem }
-  #contents a { flex-shrink: 0 }
+  /* The strip scrolls here, so each tab keeps a bar wider than its label was.
+     app.js scrolls the current tab into view when it sits outside the strip. */
+  #contents a { min-width: 6rem }
   #reading-controls { gap: .25rem }
   #filters summary, #unread-filter { padding-inline: .55rem }
   .highlights { margin-top: 1.35rem }

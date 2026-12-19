@@ -277,7 +277,7 @@
     }
   }
 
-  // One registry for the index tabs and the section swatches: the first entry
+  // One registry for the index tabs and the section marks: the first entry
   // whose pattern matches a section title names the line the section belongs to.
   // CSS paints a colour per data-line; a section with no match gets none.
   const LINES = [
@@ -288,6 +288,20 @@
     ['github', 'GitHub', /GitHub|Watched|Organizations/i],
     ['wikipedia', 'Wikipedia', /Wikipedia|维基百科/i],
   ];
+
+  // The rail reads in page order: a tab sits where its target sits, so the
+  // index can never disagree with the page it points into. Ties keep the
+  // registry order, and a target the page does not contain goes last.
+  function orderLinksByPage(links, pageOrder) {
+    const rank = new Map(pageOrder.map(function (id, index) { return [id, index]; }));
+    return links
+      .map(function (entry, index) {
+        const id = entry[1];
+        return { entry: entry, index: index, rank: rank.has(id) ? rank.get(id) : Number.MAX_SAFE_INTEGER };
+      })
+      .sort(function (left, right) { return (left.rank - right.rank) || (left.index - right.index); })
+      .map(function (item) { return item.entry; });
+  }
 
   function headingText(title) {
     return title.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D]+\s*/u, '');
@@ -351,7 +365,7 @@
       sections.filter(function (section) { return section.wikipedia; }).map(renderSection).join('');
   }
 
-  if (typeof module === 'object' && module.exports) module.exports = { createMarkdownRenderer, renderEdition, escapeHtml, isSafeUrl, isValidDate, normalizeReadUrl, readKeyForItem, migrateReadMarks, loadReadMarks };
+  if (typeof module === 'object' && module.exports) module.exports = { createMarkdownRenderer, renderEdition, escapeHtml, isSafeUrl, isValidDate, normalizeReadUrl, readKeyForItem, migrateReadMarks, loadReadMarks, orderLinksByPage };
   if (!root.document) return;
 
   const document = root.document;
@@ -626,10 +640,11 @@
       label,
       pattern ? visible.find(section => pattern.test(section.title))?.id || fallback : visible.find(section => section.highlight)?.id,
       line,
-    ]);
+    ]).filter(([, id]) => Boolean(id));
+    const pageOrder = Array.from(document.querySelectorAll('[id]'), element => element.id);
     const nav = byId('contents');
     nav.replaceChildren();
-    for (const [label, id, line] of links) {
+    for (const [label, id, line] of orderLinksByPage(links, pageOrder)) {
       if (!id) continue;
       const link = document.createElement('a');
       link.href = '#' + id;
@@ -671,6 +686,15 @@
     for (const link of nav.children) {
       if (link === current && !link.hasAttribute('aria-current')) link.setAttribute('aria-current', 'location');
       if (link !== current) link.removeAttribute('aria-current');
+    }
+    // Where the strip scrolls, the current tab has to be in view. Only the
+    // strip moves; the page keeps the scroll position the reader chose.
+    if (current && nav.scrollWidth > nav.clientWidth) {
+      const strip = nav.getBoundingClientRect();
+      const box = current.getBoundingClientRect();
+      if (box.left < strip.left || box.right > strip.right) {
+        nav.scrollLeft += (box.left + box.width / 2) - (strip.left + strip.width / 2);
+      }
     }
   }
 
