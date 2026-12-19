@@ -277,8 +277,26 @@
     }
   }
 
+  // One registry for the index tabs and the section swatches: the first entry
+  // whose pattern matches a section title names the line the section belongs to.
+  // CSS paints a colour per data-line; a section with no match gets none.
+  const LINES = [
+    ['highlights', 'Highlights'],
+    ['research', 'Research', /Single-cell|Variants? &|Variant Calling|Immunotherapy|Bio × AI reading/i],
+    ['learning', 'Learning', /Learning/i, 'courses'],
+    ['jobs', 'Jobs', /Jobs, internships/i, 'boards'],
+    ['github', 'GitHub', /GitHub|Watched|Organizations/i],
+    ['wikipedia', 'Wikipedia', /Wikipedia|维基百科/i],
+  ];
+
   function headingText(title) {
     return title.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D]+\s*/u, '');
+  }
+
+  function lineOf(section) {
+    if (section.highlight) return 'highlights';
+    const match = LINES.find(([, , pattern]) => pattern && pattern.test(section.title));
+    return match ? match[0] : '';
   }
 
   function renderEdition(markdown, renderer) {
@@ -324,7 +342,7 @@
       const entryLabel = /\bGitHub\b/i.test(section.title) ? ' grouped entries' : ' entries';
       const badge = section.highlight ? '' : '<span class="section-count" aria-label="' + count + entryLabel + '">' + count + '</span>';
       const attributed = section.blocks.some(function (block) { return block.some(function (token) { return token.type === 'list_item_open' && token.attrGet('data-source-id'); }); });
-      return '<section class="' + classes + '" data-title="' + escapeHtml(section.title) + '" data-count="' + count + '"' + (attributed ? ' data-attributed="true"' : '') + ' aria-labelledby="' + section.id + '"><h2 id="' + section.id + '">' + escapeHtml(headingText(section.title)) + badge + '</h2>' + renderBlocks(section.blocks) + '</section>';
+      return '<section class="' + classes + '" data-title="' + escapeHtml(section.title) + '" data-count="' + count + '"' + (attributed ? ' data-attributed="true"' : '') + ' aria-labelledby="' + section.id + '" data-line="' + lineOf(section) + '"><h2 id="' + section.id + '">' + escapeHtml(headingText(section.title)) + badge + '</h2>' + renderBlocks(section.blocks) + '</section>';
     };
     const introduction = renderBlocks(intro);
     return (introduction.trim() ? '<div class="edition-intro prose">' + introduction + '</div>' : '') +
@@ -453,7 +471,7 @@
         button.className = 'read-toggle';
         button.setAttribute('aria-pressed', 'false');
         button.title = 'Mark as read';
-        button.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>';
+        button.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg>';
         button.addEventListener('click', function (event) {
           event.preventDefault();
           event.stopPropagation();
@@ -563,6 +581,13 @@
       });
     });
     state.sources = Array.from(sources.values());
+    const status = byId('edition-status');
+    if (status) {
+      const entries = state.sections.reduce(function (total, section) { return total + section.count; }, 0);
+      status.textContent = entries + (entries === 1 ? ' entry' : ' entries') + ' · ' +
+        state.sections.length + (state.sections.length === 1 ? ' section' : ' sections');
+      status.hidden = false;
+    }
     decorateReadableItems();
     renderFilters();
     applyFilters();
@@ -597,22 +622,19 @@
 
   function renderContents() {
     const visible = state.sections.filter(section => !section.element.hidden);
-    const first = pattern => visible.find(section => pattern.test(section.title))?.id;
-    const links = [
-      ['Highlights', visible.find(section => section.highlight)?.id],
-      ['Research', first(/Single-cell|Variants? &|Variant Calling|Immunotherapy|Bio × AI reading/i)],
-      ['Learning', first(/Learning/i) || 'courses'],
-      ['Jobs', first(/Jobs, internships/i) || 'boards'],
-      ['GitHub', first(/GitHub|Watched|Organizations/i)],
-      ['Wikipedia', first(/Wikipedia|维基百科/i)],
-    ];
+    const links = LINES.map(([line, label, pattern, fallback]) => [
+      label,
+      pattern ? visible.find(section => pattern.test(section.title))?.id || fallback : visible.find(section => section.highlight)?.id,
+      line,
+    ]);
     const nav = byId('contents');
     nav.replaceChildren();
-    for (const [label, id] of links) {
+    for (const [label, id, line] of links) {
       if (!id) continue;
       const link = document.createElement('a');
       link.href = '#' + id;
       link.textContent = label;
+      link.dataset.line = line;
       link.addEventListener('click', function () {
         const target = byId(id);
         if (target.matches('details')) target.open = true;

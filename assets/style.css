@@ -1,46 +1,93 @@
 @font-face {
-  font-family: Newsreader;
+  font-family: "IBM Plex Sans";
   font-style: normal;
-  font-weight: 200 800;
-  src: url("newsreader.woff2") format("woff2");
+  font-weight: 100 700;
+  src: url("ibm-plex-sans.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  src: url("jetbrains-mono.woff2") format("woff2");
   font-display: swap;
 }
 
 :root {
   color-scheme: light;
-  --paper: #faf9f5;
-  --ink: #201f1a;
-  --text: #403f38;
-  --muted: #69665e;
-  --line: #d6d3c9;
-  --tint: #efede6;
-  --accent: #b13b20;
-  --print: #dc4826;
-  --serif: Newsreader, Georgia, "Songti SC", serif;
-  --ease: 220ms cubic-bezier(.16, 1, .3, 1);
+  --column: min(91%, 76rem);
+  --paper: #f3f6f9;
+  --ink: #0d1117;
+  --text: #2b3440;
+  --muted: #5b6775;
+  --hair: #d3dbe3;
+  --tint: #e7edf3;
+  --panel: #0d1117;
+  --panel-ink: #e8eef5;
+  --panel-muted: #9fb0c2;
+  --accent: #076a43;
+  --accent-panel: #3ddc84;
+  --warn: #b3261e;
+  --mark-bio: #3ddc84;
+  --mark-ai: #a78bfa;
+  --line-highlights: #8a6100;
+  --line-research: #1f5fd0;
+  --line-learning: #a13a9a;
+  --line-jobs: #0b6f80;
+  --line-github: #6b3fc4;
+  --line-wikipedia: #b5471f;
+  --read-dim: 62%;
+  --display: "IBM Plex Sans", "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, "PingFang SC", monospace;
+  --shadow: 0 .5rem 1.5rem #0d111726;
+  --ease: 180ms cubic-bezier(.16, 1, .3, 1);
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #1a1b19;
-  --ink: #f6f2e9;
-  --text: #ddd9cf;
-  --muted: #b2aea3;
-  --line: #474940;
-  --tint: #282a25;
-  --accent: #ff9879;
-  --print: #ff7957;
+  --paper: #0b0f14;
+  --ink: #e8eef5;
+  --text: #b9c4cf;
+  --muted: #8b98a6;
+  --hair: #222d3a;
+  --tint: #121a22;
+  --panel: #17212b;
+  --panel-ink: #e8eef5;
+  --panel-muted: #9fb0c2;
+  --accent: #3ddc84;
+  --accent-panel: #3ddc84;
+  --warn: #ff7b72;
+  --line-highlights: #f2c14e;
+  --line-research: #6ea8ff;
+  --line-learning: #e07bd8;
+  --line-jobs: #45c8d8;
+  --line-github: #b392f0;
+  --line-wikipedia: #ff9d5c;
+  --read-dim: 72%;
+  --shadow: 0 .5rem 1.5rem #00000080;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --paper: #1a1b19;
-    --ink: #f6f2e9;
-    --text: #ddd9cf;
-    --muted: #b2aea3;
-    --line: #474940;
-    --tint: #282a25;
-    --accent: #ff9879;
-    --print: #ff7957;
+    --paper: #0b0f14;
+    --ink: #e8eef5;
+    --text: #b9c4cf;
+    --muted: #8b98a6;
+    --hair: #222d3a;
+    --tint: #121a22;
+    --panel: #17212b;
+    --panel-ink: #e8eef5;
+    --panel-muted: #9fb0c2;
+    --accent: #3ddc84;
+    --accent-panel: #3ddc84;
+    --warn: #ff7b72;
+    --line-highlights: #f2c14e;
+    --line-research: #6ea8ff;
+    --line-learning: #e07bd8;
+    --line-jobs: #45c8d8;
+    --line-github: #b392f0;
+    --line-wikipedia: #ff9d5c;
+    --read-dim: 72%;
+    --shadow: 0 .5rem 1.5rem #00000080;
   }
 }
 
@@ -53,11 +100,12 @@ html {
   scroll-padding-top: 5rem;
 }
 body {
-  width: min(91%, 76rem);
-  margin: 0 auto;
+  margin: 0;
   font: 1rem/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
   font-variant-numeric: lining-nums;
+  font-variant-ligatures: none;
 }
+main, footer { width: var(--column); margin-inline: auto }
 h1, h2, h3, p, ul, ol { margin: 0 }
 ul, ol { padding: 0 }
 a { color: inherit; text-underline-offset: .19em; text-decoration-thickness: 1px }
@@ -78,7 +126,7 @@ button, select, input {
 button:disabled { cursor: default; color: var(--muted) }
 ::placeholder { color: var(--muted); opacity: 1 }
 ::selection { background-color: var(--accent); color: var(--paper) }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
 main:focus, #digest:focus { outline: none }
 .icon {
   width: 1.15rem;
@@ -91,9 +139,26 @@ main:focus, #digest:focus { outline: none }
   flex-shrink: 0;
 }
 .sr-only, .skip-link:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
-.skip-link:focus { position: absolute; z-index: 6; background: var(--paper); padding: .75rem }
+.skip-link:focus { position: absolute; z-index: 6; background: var(--paper); padding: .75rem; border-radius: 6px }
 
-.issue, .tools, .tools summary, .brand, #appearance, .index-bar, #contents,
+/* The edition is a finished run in a console: a status band reports it, a tab
+   rail says where the reader stands, and every section is a labelled block of
+   log lines. app.js names each section's line in data-line and uses the same
+   registry for the tabs, so the swatches here and in the rail always agree. */
+[data-line="highlights"] { --line: var(--line-highlights) }
+[data-line="research"] { --line: var(--line-research) }
+[data-line="learning"] { --line: var(--line-learning) }
+[data-line="jobs"] { --line: var(--line-jobs) }
+[data-line="github"] { --line: var(--line-github) }
+[data-line="wikipedia"] { --line: var(--line-wikipedia) }
+
+.masthead {
+  padding: .7rem max(1.25rem, calc((100% - var(--column)) / 2)) clamp(1.7rem, 3.4vw, 2.4rem);
+  background: var(--panel);
+  color: var(--panel-ink);
+  border-bottom: 1px solid color-mix(in srgb, var(--panel-ink) 12%, transparent);
+}
+.issue, .tools, .tools summary, .brand, #appearance, .index-bar,
 #reading-controls, .search-wrap, #filters summary, #date-form, footer {
   display: flex;
   align-items: center;
@@ -101,157 +166,215 @@ main:focus, #digest:focus { outline: none }
 .issue {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
-  padding-block: .75rem;
-  border-bottom: 1px solid var(--line);
-  font-size: .875rem;
+  gap: 1rem;
+  font: 500 .8rem/1.4 var(--mono);
+  color: var(--panel-muted);
 }
 .brand {
   width: fit-content;
-  gap: .65rem;
-  font-weight: 700;
-  font-size: 1.2rem;
-  letter-spacing: -.035em;
+  gap: .55rem;
+  font: 700 1.05rem/1 var(--display);
+  letter-spacing: -.01em;
+  color: var(--panel-ink);
   text-decoration: none;
+  white-space: nowrap;
 }
-.brand svg { color: var(--print); width: 2.15rem }
-#edition-label { font-variant-numeric: tabular-nums; font-weight: 500 }
-.tools { gap: 1.25rem; justify-content: flex-end }
-.tools summary, #appearance, #filters summary, #unread-filter { gap: .4rem; min-height: 2.5rem }
-#appearance select { appearance: none; font-weight: 500; width: 3.2rem }
-#appearance:hover, #filters.active summary, details[open] > summary { color: var(--accent) }
+.brand svg {
+  width: 1.7rem;
+  height: 1.7rem;
+  flex: none;
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.brand .strand { stroke: var(--mark-bio) }
+.brand .rung { stroke: var(--mark-ai); stroke-width: 2.2 }
+#edition-label { font-variant-numeric: tabular-nums }
+.tools { gap: .25rem; justify-content: flex-end }
+.tools summary, #appearance {
+  gap: .4rem;
+  min-height: 2.5rem;
+  padding-inline: .7rem;
+  border-radius: 6px;
+  color: var(--panel-ink);
+}
+#appearance select { appearance: none; font-weight: 500; width: 3.6rem }
+.masthead :is(a, summary, button, select, #appearance):hover { color: var(--accent-panel) }
+.masthead :focus-visible { outline-color: var(--accent-panel) }
+.masthead-body {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  margin-top: clamp(1.6rem, 4vw, 2.6rem);
+}
 h1 {
-  margin: 0;
-  padding: .37em 0 .13em;
-  font: 700 clamp(3.1rem, 8vw, 6rem)/1 var(--serif);
-  text-align: center;
-  letter-spacing: -.04em;
+  font: 700 clamp(2.4rem, 6.4vw, 4.4rem)/1 var(--display);
+  letter-spacing: -.03em;
 }
+.edition-status {
+  margin: 0 0 .45rem;
+  font: 500 .8rem/1.5 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--panel-muted);
+  text-align: right;
+}
+h1::after {
+  content: "";
+  display: inline-block;
+  width: .42em;
+  height: .8em;
+  margin-left: .14em;
+  vertical-align: -.08em;
+  background: var(--accent-panel);
+  animation: cursor 1.2s steps(1) infinite;
+}
+@keyframes cursor { 50% { opacity: 0 } }
+
 .index-bar {
   position: sticky;
   top: 0;
   z-index: 2;
   background: var(--paper);
   justify-content: space-between;
-  border-top: 4px double var(--ink);
-  border-bottom: 1px solid var(--ink);
   gap: 1.5rem;
-  font-size: .875rem;
+  padding-block: .45rem;
+  border-bottom: 1px solid var(--hair);
+  font: 500 .8rem/1.3 var(--mono);
 }
-#contents { gap: clamp(1rem, 2.1vw, 2rem); font-weight: 600 }
+.index-bar:not(:has(> :not([hidden]))) { display: none }
+#contents { display: flex; gap: .25rem; min-width: 0 }
 #contents a {
-  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding-inline: .6rem;
+  border-bottom: 2px solid var(--line, var(--muted));
+  border-radius: 6px 6px 0 0;
+  color: var(--text);
   text-decoration: none;
-  position: relative;
-  line-height: 3.35rem;
+  white-space: nowrap;
 }
-#contents a::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 3px;
-  background: var(--print);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform var(--ease);
+#contents a:hover { background: var(--tint); color: var(--ink) }
+#contents a[aria-current] { background: var(--ink); color: var(--paper); font-weight: 700 }
+#reading-controls { gap: .4rem }
+.search-wrap {
+  gap: .5rem;
+  min-height: 2.25rem;
+  padding-inline: .7rem;
+  border-radius: 6px;
+  background: var(--tint);
+  color: var(--muted);
 }
-#contents a:is(:hover, :focus-visible, [aria-current])::after { transform: scaleX(1) }
-#contents a:is(:hover, [aria-current]) { color: var(--accent) }
-#reading-controls { gap: 1.2rem }
-.search-wrap { gap: .5rem; color: var(--muted) }
-.search-wrap input { width: 8rem; color: var(--ink); min-height: 2.5rem }
-.search-wrap:focus-within { color: var(--accent) }
+.search-wrap input { width: 8rem; color: var(--ink) }
+.search-wrap input:focus-visible { outline: none }
+.search-wrap:focus-within { color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px }
 kbd {
-  border: 1px solid var(--line);
-  line-height: 1.25rem;
-  font: inherit;
-  text-align: center;
-  width: 1.35rem;
+  border: 1px solid var(--hair);
   border-radius: 4px;
+  line-height: 1.2rem;
+  width: 1.3rem;
+  text-align: center;
+  color: var(--muted);
 }
 #filters, #archive { position: relative }
-#filters { border-inline: 1px solid var(--line); padding-inline: 1.2rem }
-#filters summary { min-height: 1.45rem }
-.read-count { font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 650 }
-#unread-filter[aria-pressed="true"] { color: var(--accent); text-decoration: underline; text-underline-offset: .3em }
+#filters summary { gap: .4rem; min-height: 2.25rem; padding-inline: .7rem; border-radius: 6px }
+#filters:is(.active, [open]) summary { background: var(--tint) }
+#unread-filter {
+  min-height: 2.25rem;
+  padding-inline: .75rem;
+  border-radius: 6px;
+  background: var(--tint);
+  font-weight: 600;
+}
+#unread-filter[aria-pressed="true"] { background: var(--ink); color: var(--paper) }
+.read-count { font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 700 }
+#unread-filter[aria-pressed="true"] .read-count { color: inherit }
 #archive-panel, .filter-panel {
   position: absolute;
-  top: calc(100% + .6rem);
+  top: calc(100% + .5rem);
   right: 0;
   width: min(20rem, 91vw);
   background: var(--paper);
   color: var(--ink);
   z-index: 4;
-  padding: 1rem 1.2rem;
-  box-shadow: 0 .75rem 3rem #2117082b;
+  padding: 1rem 1.1rem;
+  border-radius: 10px;
+  box-shadow: var(--shadow);
   max-height: 68vh;
   overflow: auto;
   overscroll-behavior: contain;
+  font: 500 .8rem/1.5 var(--mono);
 }
 #archive-panel { right: -4rem }
 #date-form, #edition-list a { justify-content: space-between; gap: 1rem }
 #date-form { padding-bottom: .75rem }
-#date-form input { padding: .5rem; flex: 1; background: var(--tint) }
+#date-form input { padding: .45rem .6rem; flex: 1; background: var(--tint); border-radius: 6px }
 #date-form button, #archive-panel > nav > a { color: var(--accent); font-weight: 600 }
 #edition-list { list-style: none; max-height: 40vh; overflow: auto; margin-bottom: .75rem }
 #edition-list a, .filter-panel button {
   display: flex;
-  border-top: 1px solid var(--line);
-  padding: .65rem .2rem;
+  border-top: 1px solid var(--hair);
+  padding: .6rem .4rem;
   width: 100%;
   text-decoration: none;
 }
-#edition-list a[aria-current] { font-weight: 650; color: var(--accent) }
+#edition-list a[aria-current] { font-weight: 700; color: var(--accent) }
 .edition-detail { color: var(--muted) }
-.filter-panel select { width: 100%; background: var(--tint); padding: .6rem; margin: .45rem 0 .9rem }
+.filter-panel select { width: 100%; background: var(--tint); padding: .5rem .6rem; margin: .45rem 0 .9rem; border-radius: 6px }
 .filter-panel label { font-weight: 600 }
 
 #status, #no-results, #filter-summary:not(:empty), .edition-intro { margin-top: 1.25rem }
-#filter-summary, .edition-intro .source-warning { font-size: .9rem; color: var(--accent) }
+#filter-summary { font: 500 .8rem/1.5 var(--mono); color: var(--text) }
+.edition-intro .source-warning, #status.is-error { color: var(--warn) }
 #no-results, #status { padding: 2.5rem 0; text-align: center }
-#status.is-error { color: var(--accent) }
 #digest { overflow-wrap: anywhere }
 .prose { color: var(--text); line-height: 1.65 }
 .prose > p { max-width: 72ch; margin-block: .6rem }
 .prose img { max-width: 100%; height: auto }
 .prose pre, .prose table { display: block; max-width: 100%; overflow-x: auto }
-.prose pre, .prose blockquote { margin: 1rem 0; padding: 1rem; background: var(--tint) }
-.prose td, .prose th { padding: .5rem 1rem; border-bottom: 1px solid var(--line) }
-.prose h2 { color: var(--ink); letter-spacing: -.025em; text-wrap: balance }
+.prose pre, .prose blockquote { margin: 1rem 0; padding: 1rem 1.25rem; background: var(--tint); border-radius: 10px }
+.prose code, .prose pre { font-family: var(--mono); font-size: .85rem }
+.prose td, .prose th { padding: .5rem 1rem; border-bottom: 1px solid var(--hair) }
+.prose h2 { color: var(--ink); letter-spacing: -.02em; text-wrap: balance }
 .prose h3, .directory h3 {
-  font-size: 1rem;
+  font: 600 1.25rem/1.3 var(--display);
+  letter-spacing: -.01em;
   margin: 1.85rem 0 .5rem;
-  font-weight: 650;
-  color: var(--accent);
+  color: var(--ink);
 }
 .prose > :is(ul, ol) { list-style: none }
 .prose li li { margin-left: 1.3rem }
 .prose > :is(ul, ol) > li {
   position: relative;
-  padding: 1.05rem 2.5rem 1.05rem 0;
-  border-top: 1px solid var(--line);
+  padding: 1.1rem 2.75rem 1.1rem 0;
+  border-top: 1px solid var(--hair);
 }
 .prose > ul > li:first-child { border: 0 }
-.prose li a { color: var(--ink); font-weight: 550; text-decoration-color: var(--line) }
+.prose li a { color: var(--ink); font-weight: 550; text-decoration-color: var(--hair) }
 .prose li[data-source-id] > a:first-child:not(.source-credit), .highlights li > a:first-child {
   display: block;
-  font: 600 1.45rem/1.2 var(--serif);
-  letter-spacing: -.018em;
+  max-width: 72ch;
+  font: 650 1.4rem/1.22 var(--display);
+  letter-spacing: -.02em;
   text-decoration: none;
-  margin-bottom: .4rem;
+  margin-bottom: .5rem;
   text-wrap: pretty;
 }
 .prose li[data-source-id] > em:last-of-type, .highlights li > em:last-of-type {
   display: block;
   margin-top: .55rem;
-  font-size: .825rem;
+  font: 500 .8rem/1.55 var(--mono);
   color: var(--muted);
-  line-height: 1.55;
   font-style: normal;
 }
-.prose li a.source-credit { color: inherit; text-decoration: underline; text-decoration-color: var(--line) }
+.prose li a.source-credit { color: inherit; text-decoration: underline; text-decoration-color: var(--hair) }
+.prose li[data-source-id] { font-size: .95rem }
 .prose li .article-summary {
   display: block;
-  max-width: 68ch;
+  max-width: 66ch;
   line-height: 1.65;
   text-wrap: pretty;
 }
@@ -260,10 +383,10 @@ kbd {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: .55rem .9rem;
+  gap: .5rem .8rem;
   margin-top: .85rem;
   padding-top: .7rem;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--hair);
   line-height: 1.4;
 }
 .prose li a.raw-url {
@@ -271,164 +394,262 @@ kbd {
   align-items: center;
   flex-shrink: 0;
   max-width: 100%;
-  padding: .32rem .6rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
+  padding: .28rem .55rem;
+  border: 1px solid var(--hair);
+  border-radius: 4px;
   background: var(--tint);
   color: var(--text);
-  font-size: .75rem;
-  font-weight: 650;
-  line-height: 1.25;
+  font: 600 .75rem/1.25 var(--mono);
   text-decoration: none;
   white-space: nowrap;
 }
 .prose li a.raw-url:hover { color: var(--accent); border-color: var(--accent) }
-.article-credits { flex: 1 1 15rem; color: var(--muted); font-size: .78rem }
+.article-credits { flex: 1 1 15rem; color: var(--muted); font-size: .8rem }
 .prose li a:hover { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: currentColor }
 .prose li.is-read, .prose li.is-read > a:not(:hover) { color: var(--muted) }
 .read-toggle {
   position: absolute;
-  top: .7rem;
+  top: .6rem;
   right: 0;
   width: 2.5rem;
   height: 2.5rem;
   display: grid;
   place-items: center;
   color: var(--muted);
+  border-radius: 6px;
 }
-.read-toggle svg { width: 1.25rem; height: 1.25rem }
+.read-toggle svg { width: 1.3rem; height: 1.3rem }
+.read-toggle rect { fill: transparent; transition: fill var(--ease) }
 .read-toggle path { visibility: hidden }
+.read-toggle:is(:hover, [aria-pressed="true"]) { color: var(--accent) }
 .read-toggle:is(:hover, [aria-pressed="true"]) path { visibility: visible }
-.read-toggle[aria-pressed="true"] { color: var(--accent) }
-.highlights { margin-top: 2rem }
-.highlights h2 {
-  font: 650 .9rem/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  color: var(--accent);
+.read-toggle[aria-pressed="true"] rect { fill: currentColor }
+.read-toggle[aria-pressed="true"] path { stroke: var(--paper) }
+.highlights { margin-top: 1.6rem }
+.highlights h2, .source-section h2 {
+  position: relative;
   display: flex;
-  align-items: center;
-  gap: 1rem;
+  align-items: baseline;
+  gap: .5rem;
+  padding-bottom: .6rem;
+  border-bottom: 1px solid var(--hair);
+  font: 700 clamp(1.4rem, 2.1vw, 1.75rem)/1.1 var(--display);
+  letter-spacing: -.02em;
 }
-.highlights h2::after { content: ""; flex: 1; border-top: 1px solid var(--accent) }
+.highlights h2 { font-size: 1.4rem }
+/* A section's colour sits on the rule under its name, never in a dot before it. */
+.highlights h2::before, .source-section h2::before, .reference summary::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 2.5rem;
+  height: 2px;
+  background: var(--line, var(--muted));
+}
 .highlights > ul {
-  margin-top: 1.55rem;
+  --gap: clamp(2rem, 4.5vw, 3.75rem);
+  margin-top: 1.25rem;
   display: grid;
   grid-template-columns: 1.12fr 1fr;
-  column-gap: clamp(2.5rem, 6vw, 6rem);
+  column-gap: var(--gap);
   position: relative;
 }
 .highlights > ul:has(li:not([hidden]) ~ li:not([hidden]))::after {
   content: "";
   position: absolute;
-  left: calc(52.83% + .15rem);
+  left: calc((100% - var(--gap)) * .5283 + var(--gap) / 2);
   top: 0;
   bottom: 0;
-  border-left: 1px solid var(--line);
+  border-left: 1px solid var(--hair);
 }
-.highlights > ul > li { padding-block: 1.35rem; font-size: .94rem }
+.highlights > ul > li { padding-block: 1.25rem; font-size: .95rem }
+.highlights > ul > li:nth-child(-n+2 of :not([hidden])) { padding-top: .15rem; border: 0 }
+.highlights > ul > li:nth-child(-n+2 of :not([hidden])) .read-toggle { top: -.5rem }
 .highlights > ul > li:nth-child(1 of :not([hidden])) {
   grid-row: 1 / span 3;
   grid-column: 1;
-  font-size: 1.1rem;
-  max-width: 44rem;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1.25rem, 2.4vw, 1.9rem);
+  background: var(--panel);
+  color: var(--panel-ink);
+  border-radius: 10px;
+  font-size: 1.02rem;
 }
-.highlights > ul > li:nth-child(-n+2 of :not([hidden])) { padding-top: .15rem; border: 0 }
-.highlights > ul > li:nth-child(-n+2 of :not([hidden])) .read-toggle { top: -.5rem }
 .highlights > ul > li:nth-child(1 of :not([hidden])) > a:first-child {
-  font-size: clamp(2rem, 3.4vw, 3.15rem);
-  font-weight: 550;
-  line-height: 1.05;
-  letter-spacing: -.035em;
-  margin-bottom: .85rem;
+  font-size: clamp(1.6rem, 2.7vw, 2.2rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -.025em;
+  margin-bottom: .9rem;
+  padding-right: 2.2rem;
+  color: var(--panel-ink);
 }
+.highlights > ul > li:nth-child(1 of :not([hidden])) > em.article-meta:last-of-type {
+  margin-top: auto;
+  border-top-color: color-mix(in srgb, var(--panel-ink) 25%, transparent);
+  color: var(--panel-muted);
+}
+.highlights > ul > li:nth-child(1 of :not([hidden])) a { color: inherit }
+.highlights > ul > li:nth-child(1 of :not([hidden])) .article-credits { color: inherit }
+.highlights > ul > li:nth-child(1 of :not([hidden])) a.raw-url {
+  background: transparent;
+  border-color: color-mix(in srgb, var(--panel-ink) 35%, transparent);
+  color: var(--panel-ink);
+}
+.highlights > ul > li:nth-child(1 of :not([hidden])) :is(a, .read-toggle):is(:hover, [aria-pressed="true"]) { color: var(--accent-panel) }
+.highlights > ul > li:nth-child(1 of :not([hidden])) :focus-visible { outline-color: var(--accent-panel) }
+.highlights > ul > li:nth-child(1 of :not([hidden])) .read-toggle { top: .7rem; right: .7rem; color: var(--panel-muted) }
+.highlights > ul > li:nth-child(1 of :not([hidden])) .read-toggle[aria-pressed="true"] path { stroke: var(--panel) }
+.highlights > ul > li:nth-child(1 of :not([hidden])).is-read,
+.highlights > ul > li:nth-child(1 of :not([hidden])).is-read > a:not(:hover) { color: color-mix(in srgb, var(--panel-ink) var(--read-dim), transparent) }
 .highlights > ul > li:last-child { padding-bottom: .2rem }
 .highlights > ul:not(:has(li:not([hidden]) ~ li:not([hidden]))) { display: block }
-.source-section {
-  border-top: 2px solid var(--ink);
-  margin-top: 2.8rem;
-  padding-top: 1.7rem;
-  display: grid;
-  grid-template-columns: 26% minmax(0, 1fr);
-  column-gap: 5%;
-  align-items: start;
+.source-section { margin-top: 2.8rem }
+.source-section h2 { margin-bottom: 1rem }
+.section-count {
+  display: inline-block;
+  margin-left: 0;
+  padding: .25rem .45rem;
+  font: 600 .75rem/1 var(--mono);
+  color: var(--muted);
+  border: 1px solid var(--hair);
+  border-radius: 4px;
 }
-.source-section h2 {
-  grid-row: 1 / span 100;
-  font: 550 clamp(1.75rem, 2.6vw, 2.35rem)/1.06 var(--serif);
-  position: sticky;
-  top: 5rem;
-}
-.section-count { font: 500 .9rem/1 sans-serif; color: var(--accent); vertical-align: top; margin-left: .55rem }
-.source-section > :not(h2) { grid-column: 2 }
 .source-section > h3:nth-child(2), .source-section > :is(ul,ol):nth-child(2) > li:first-child { margin-top: 0; padding-top: 0 }
 .source-section > :is(ul,ol):nth-child(2) > li:first-child .read-toggle { top: -.65rem }
-.selection-notes, .reference { margin-top: 2.8rem; border-top: 1px solid var(--line) }
-.selection-notes { font-size: .9rem; color: var(--muted) }
-.selection-notes summary, .reference summary { display: flex; justify-content: space-between; align-items: center; padding: 1rem 0 }
-.selection-notes summary::after, .reference summary::after { content: ""; width: .55rem; height: .55rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin-right: .35rem }
-details[open]:is(.selection-notes,.reference details) summary::after { transform: rotate(225deg) }
-.reference summary { font: 550 1.6rem/1.25 var(--serif); color: var(--ink) }
-.reference details { border-bottom: 1px solid var(--line) }
-.directory { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; padding-bottom: 2rem }
+.selection-notes, .reference { margin-top: 2.8rem }
+.selection-notes { font-size: .9rem; color: var(--muted); border-top: 1px solid var(--hair) }
+.selection-notes summary, .reference summary {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: 1rem 0;
+}
+.selection-notes summary::after, .reference summary::after {
+  content: "";
+  flex: none;
+  width: .5rem;
+  height: .5rem;
+  margin: -.2rem .35rem 0 auto;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  transition: transform var(--ease);
+}
+details[open]:is(.selection-notes, .reference details) > summary::after { transform: rotate(225deg) }
+.reference summary {
+  position: relative;
+  padding: 1rem 0 .85rem;
+  border-bottom: 1px solid var(--hair);
+  font: 700 1.3rem/1.25 var(--display);
+  letter-spacing: -.015em;
+  color: var(--ink);
+}
+.directory {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.5rem;
+  padding: 1.25rem 1.4rem 1.4rem;
+  margin-bottom: 1rem;
+  background: var(--tint);
+  border-radius: 10px;
+}
 .directory h3 { margin-top: 0 }
 .directory a { display: block; padding-block: .5rem; font-weight: 550 }
 .directory p { margin-bottom: .6rem; color: var(--muted); font-size: .95rem }
-footer { gap: 1.5rem; flex-wrap: wrap; padding: 1.8rem 0 3rem; font-size: .9rem }
+footer {
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin-top: 2.8rem;
+  padding: 1.8rem 0 3rem;
+  border-top: 1px solid var(--hair);
+  font: 500 .8rem/1.5 var(--mono);
+  color: var(--muted);
+}
+footer a { color: var(--text) }
 .back-top { margin-left: auto }
 @media (max-width: 68rem) {
-  #contents { gap: 1rem }
-  #reading-controls { gap: .6rem }
-  #filters { padding-inline: .65rem }
-  .search-wrap input { width: 7.25rem }
+  #contents { gap: .15rem }
+  #reading-controls { gap: .3rem }
+  .search-wrap input { width: 7rem }
   kbd { display: none }
 }
 @media (max-width: 59rem) {
   html { scroll-padding-top: 7rem }
-  .index-bar { flex-direction: column; align-items: stretch; gap: 0 }
-  #contents { justify-content: space-between; gap: .6rem; flex-wrap: wrap }
-  #contents a { line-height: 2.75rem }
-  #reading-controls { border-top: 1px solid var(--line); justify-content: space-between }
+  .index-bar { flex-direction: column; align-items: stretch; gap: .35rem }
+  #reading-controls { justify-content: space-between }
   .search-wrap { flex: 1 }
   .search-wrap input { width: 100% }
-  #filters { padding-inline: 1rem }
-  .source-section h2 { top: 7rem }
 }
 @media (max-width: 46rem) {
-  body { width: 91% }
-  h1 { font-size: 11.4vw; padding-block: .52em .25em }
-  .issue { padding: .5rem 0; grid-template-columns: 1fr 1fr; font-size: .82rem }
-  .brand { font-size: 1.05rem }
-  .brand svg { width: 1.8rem }
-  #edition-label { grid-area: 2 / 1 / 3 / 3; text-align: center; color: var(--muted); margin-top: .35rem }
-  .tools { gap: .85rem }
-  #appearance select { width: 2.85rem }
+  :root { --column: 94% }
+  .masthead { padding-block: .5rem 1.5rem }
+  .masthead-body { margin-top: 1.3rem }
+  h1 { font-size: clamp(2.3rem, 11vw, 3.6rem) }
+  .issue { grid-template-columns: 1fr 1fr; font-size: .75rem }
+  #edition-label { grid-area: 2 / 1 / 3 / 3; margin-top: .15rem }
+  .tools summary, #appearance { padding-inline: .45rem }
+  #appearance select { width: 3rem }
   #archive-panel { right: -4.75rem }
-  #filters { padding-inline: .65rem }
   .filter-panel { right: -4.8rem; max-width: 87vw }
-  .index-bar { font-size: .81rem }
-  #contents { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; gap: .4rem; font-size: clamp(.75rem, 3.3vw, .86rem) }
+  .index-bar { font-size: .75rem }
+  #contents { overflow-x: auto; scrollbar-width: thin; padding-inline: .25rem; margin-inline: -.25rem }
   #contents a { flex-shrink: 0 }
+  #reading-controls { gap: .25rem }
+  #filters summary, #unread-filter { padding-inline: .55rem }
   .highlights { margin-top: 1.35rem }
-  .highlights > ul, .source-section, .directory { display: block }
-  .highlights > ul { margin-top: 1.25rem }
+  .highlights > ul, .directory { display: block }
+  .highlights > ul { margin-top: 1rem }
   .highlights > ul:has(li:not([hidden]) ~ li:not([hidden]))::after { display: none }
-  .highlights > ul > li:nth-child(2 of :not([hidden])) { padding-block: 1.25rem; border-top: 1px solid var(--line) }
+  .highlights > ul > li:nth-child(1 of :not([hidden])) { padding: 1.2rem 1.1rem 1.1rem }
+  .highlights > ul > li:nth-child(2 of :not([hidden])) { padding-block: 1.25rem; border-top: 1px solid var(--hair) }
   .highlights > ul > li:nth-child(2 of :not([hidden])) .read-toggle { top: .75rem }
-  .highlights > ul > li:nth-child(1 of :not([hidden])) > a:first-child { font-size: clamp(1.85rem, 8.25vw, 2.5rem) }
-  .source-section { padding-top: 1.25rem; margin-top: 2rem }
-  .source-section h2 { position: static; margin-bottom: 1.25rem }
-  .prose li[data-source-id] > a:first-child:not(.source-credit), .highlights li > a:first-child { font-size: 1.3rem }
+  .highlights > ul > li:nth-child(1 of :not([hidden])) > a:first-child { font-size: clamp(1.5rem, 7vw, 2rem) }
+  .source-section { margin-top: 2rem }
+  .prose li[data-source-id] > a:first-child:not(.source-credit), .highlights li > a:first-child { font-size: 1.25rem }
   .directory section + section { margin-top: 1rem }
-  footer { gap: .8rem 1.2rem; font-size: .825rem }
+  footer { gap: .8rem 1.2rem }
   .back-top { margin-left: 0 }
 }
+@media (max-width: 22rem) {
+  /* The rail grows to three rows here, so anchors must clear it. */
+  html { scroll-padding-top: 9.5rem }
+  .issue { grid-template-columns: 1fr; gap: .35rem }
+  .tools { order: 2; justify-content: flex-start }
+  #edition-label { grid-area: auto; order: 3; margin-top: 0 }
+  /* The search field takes its own row so the placeholder reads whole. */
+  #reading-controls { flex-wrap: wrap }
+  .search-wrap { flex: 1 0 100% }
+  .filter-panel { right: auto; left: 0 }
+}
 @media (prefers-reduced-motion: reduce) {
-  #contents a::after { transition: none }
+  h1::after { animation: none }
+  .read-toggle rect, .selection-notes summary::after, .reference summary::after { transition: none }
 }
 @media print {
-  .index-bar, .read-toggle, .tools, footer { display: none }
+  :root, :root[data-theme] {
+    color-scheme: light;
+    --paper: #fff;
+    --ink: #111;
+    --text: #222;
+    --muted: #555;
+    --hair: #bbb;
+    --tint: transparent;
+    --panel: transparent;
+    --panel-ink: var(--ink);
+    --panel-muted: var(--muted);
+    --accent: #111;
+    --accent-panel: #111;
+    --warn: #111;
+    --mark-bio: #111;
+    --mark-ai: #111;
+    --shadow: none;
+  }
+  .index-bar, .read-toggle, .tools, footer, h1::after { display: none }
+  .masthead { padding: 0 0 1rem; border-bottom: 1px solid var(--ink) }
   .source-section, .highlights > ul { display: block }
-  .source-section h2 { position: static }
   .highlights > ul::after { display: none }
 }
