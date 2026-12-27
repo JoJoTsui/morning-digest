@@ -7,180 +7,210 @@
 <atom:link href="https://raw.githubusercontent.com/JoJoTsui/morning-digest/HEAD/feed.xml" rel="self" type="application/rss+xml"/>
 <item>
 <title>Morning digest — 2026-12-27</title>
+<description>Leveraging artificial intelligence to predict immune-checkpoint inhibitors efficacy in proficient mismatch repair metastatic colorectal cancer. — In the pooled AtezoTRIBE analysis cohort (n=161), exploratory treatment-by-AI-PS interaction P-values were 0.114 for PFS and 0.025 for overall survival (OS). Reading feeds · 5 published · 7 already seen · 5 filtered · 5 unavailable</description>
 <link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-12-27.md</link>
 <guid isPermaLink="false">2026-12-27</guid>
 <pubDate>Sun, 27 Dec 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
 <title>Morning digest — 2026-12-26</title>
+<description>Assembling harmonised and read-verified cohorts across public sequencing archives — Seqout unifies fragmented public sequencing archives using embedding search and LLM-based ontology metadata standardization, while its pentimento layer derives sample attributes from deposited reads. ⚠️ Sources unavailable: Nature Methods, Nature Biotechnology, Nature Genetics, Nature Immunology, Nature · Cancer immunotherapy.</description>
 <link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-12-26.md</link>
 <guid isPermaLink="false">2026-12-26</guid>
 <pubDate>Sat, 26 Dec 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
 <title>Morning digest — 2026-12-25</title>
+<description>Bulk2STATE extends single-cell perturbation modelling to bulk transcriptomes — This preprint presents Bulk2STATE, a generative framework that lets STATE predict perturbation responses from bulk transcriptomes, preserving single-cell predictive performance in cell line benchmarks. ⚠️ Sources unavailable: Nature · Cancer immunotherapy, Westlake University · Yang Lab.</description>
 <link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-12-25.md</link>
 <guid isPermaLink="false">2026-12-25</guid>
 <pubDate>Fri, 25 Dec 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
 <title>Morning digest — 2026-12-24</title>
+<description>SCOPE: A generative model for decoding cellular evolution from unpaired single-cell transcriptomic snapshots via Schrödinger Bridge — Preprint presents SCOPE, a Schrödinger Bridge generative model learning cellular dynamics from unpaired single-cell snapshots, validated on multiple datasets for trajectory generation, time interpolation, perturbation prediction, and…</description>
 <link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-12-24.md</link>
 <guid isPermaLink="false">2026-12-24</guid>
 <pubDate>Thu, 24 Dec 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
 <title>Morning digest — 2026-12-23</title>
+<description>Study Provenance and Evaluation Sensitivity in Single-Cell Foundation Model Benchmarks. — A record-matching provenance procedure shows single-cell foundation model benchmark comparisons depend on baseline, classifier, and metric configuration rather than encoders alone.</description>
 <link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-12-23.md</link>
 <guid isPermaLink="false">2026-12-23</guid>
 <pubDate>Wed, 23 Dec 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
 <title>Morning digest — 2026-12-22</title>
+<description>Single-Cell Integration of Mouse Models of Autism Reveals Conserved Transcriptomic Signatures of Excitatory-Inhibitory Imbalance and Glial Dysfunction. — Integrating single-cell RNA-seq from 11 mouse autism models, this study identifies conserved excitatory-inhibitory and glial transcriptomic signatures overlapping human data.</description>
 <link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-12-22.md</link>
 <guid isPermaLink="false">2026-12-22</guid>
 <pubDate>Tue, 22 Dec 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
 <title>Morning digest — 2026-12-21</title>
+<description>Fine-tuning a nanopore variant caller for the haploid rice blast fungus Pyricularia oryzae: label quality decides indel accuracy — A preprint reports that fine-tuning Clair3 with cleaned, Illumina-confirmed labels improved held-out fungal indel F1 to 0.813 versus 0.754 for the R9.4.1 model.</description>
 <link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-12-21.md</link>
 <guid isPermaLink="false">2026-12-21</guid>
 <pubDate>Mon, 21 Dec 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
 <title>Morning digest — 2026-12-20</title>
+<description>IterFold-v0.8: Accurate Biomolecular Interaction Prediction for Protein Design and Virtual Cell Modeling — This preprint reports that IterFold-v0.8 predicts biomolecular interfaces, achieving a 77.4% success rate on the FoldBench antibody-antigen benchmark.</description>
 <link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-12-20.md</link>
 <guid isPermaLink="false">2026-12-20</guid>
 <pubDate>Sun, 20 Dec 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
 <title>Morning digest — 2026-12-19</title>
+<description>A catalog of genetic variation in the MHC region obtained by whole-genome sequencing of public datasets — This preprint reports a pipeline remapping whole-genome sequencing from 5,352 individuals to catalog phased MHC variants and high-resolution HLA alleles validated against independent typing and long-read data.</description>
 <link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-12-19.md</link>
 <guid isPermaLink="false">2026-12-19</guid>
 <pubDate>Sat, 19 Dec 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
 <title>Morning digest — 2026-12-18</title>
+<description>Single-Cell Atlas Integration through Batch-Invariant Representation Learning — scAIR, a multi-objective Transformer framework, outperformed supervised comparators on three benchmarks and integrated 584,944 Human Lung Cell Atlas cells across 166 batches.</description>
 <link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-12-18.md</link>
 <guid isPermaLink="false">2026-12-18</guid>
 <pubDate>Fri, 18 Dec 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
 <title>Morning digest — 2026-12-17</title>
+<description>Spacelab: Scalable cloud native data visualization to enable sharing of large spatial transcriptomics data collections — Spacelab is an open-source, browser-based cohort spatial viewer that scales to over one million cells per sample for collaborative data sharing, according to this preprint.</description>
 <link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-12-17.md</link>
 <guid isPermaLink="false">2026-12-17</guid>
 <pubDate>Thu, 17 Dec 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
 <title>Morning digest — 2026-12-16</title>
+<description>Foundation-model-guided single-cell mapping reveals inflammatory remodeling in MASLD progression.</description>
 <link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-12-16.md</link>
 <guid isPermaLink="false">2026-12-16</guid>
 <pubDate>Wed, 16 Dec 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
 <title>Morning digest — 2026-12-15</title>
+<description>ROI Protein Browser: from tissue regions of interest to publication-ready spatial omics figures</description>
 <link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-12-15.md</link>
 <guid isPermaLink="false">2026-12-15</guid>
 <pubDate>Tue, 15 Dec 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
 <title>Morning digest — 2026-12-14</title>
+<description>Evaluating the pre-clinical utility of zebrafish scales for modelling cellular and genetic determinants of human…</description>
 <link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-12-14.md</link>
 <guid isPermaLink="false">2026-12-14</guid>
 <pubDate>Mon, 14 Dec 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
 <title>Morning digest — 2026-12-13</title>
+<description>time-ordVAE: improved temporal ordering of cells from single-cell gene expression time course data</description>
 <link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-12-13.md</link>
 <guid isPermaLink="false">2026-12-13</guid>
 <pubDate>Sun, 13 Dec 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
 <title>Morning digest — 2026-12-12</title>
+<description>scSAGA: Single-cell Sampled Gromov Wasserstein Alignment for Scalable and Memory-efficient Integration of Multi-modal Single Cell Data.</description>
 <link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-12-12.md</link>
 <guid isPermaLink="false">2026-12-12</guid>
 <pubDate>Sat, 12 Dec 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
 <title>Morning digest — 2026-12-11</title>
+<description>From Next-Token Prediction to Next-Experiment Prediction — In NextExperimentPredictionBenc…</description>
 <link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-12-11.md</link>
 <guid isPermaLink="false">2026-12-11</guid>
 <pubDate>Fri, 11 Dec 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
 <title>Morning digest — 2026-12-10</title>
+<description>GRNBench: from raw counts to held-out evaluation of gene regulatory network inference in single-cell RNA-seq — Benchmarks of gene regulatory network inference from single-cell RNA sequencing differ in how they process the data, use reference interactions and summarize accuracy.</description>
 <link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-12-10.md</link>
 <guid isPermaLink="false">2026-12-10</guid>
 <pubDate>Thu, 10 Dec 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
 <title>Morning digest — 2026-12-09</title>
+<description>Spatial Proteomics Data Analysis in Python: A Practical Guide to the SPACEc Pipeline — Spatial proteomics techniques characterize the protein expression of individual cells in detail while preserving the context of their tissue environment.</description>
 <link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-12-09.md</link>
 <guid isPermaLink="false">2026-12-09</guid>
 <pubDate>Wed, 09 Dec 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
 <title>Morning digest — 2026-12-08</title>
+<description>Predicting Transcriptional Responses to Diverse Perturbations with CellGemma — Predicting how cells respond to genetic, chemical, and immunological interventions is central to elucidating cellular biology and guiding therapeutic development. ⚠️ Sources unavailable: BioML Digest (automated).</description>
 <link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-12-08.md</link>
 <guid isPermaLink="false">2026-12-08</guid>
 <pubDate>Tue, 08 Dec 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
 <title>Morning digest — 2026-12-07</title>
+<description>spDecon: a simple, unified model for spatial omics deconvolution — Spatial molecular measurements often combine signals from multiple cell populations, and differences in reference availability, tissue composition and assay properties make these mixtures difficult… ⚠️ Sources unavailable: Latch Bio.</description>
 <link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-12-07.md</link>
 <guid isPermaLink="false">2026-12-07</guid>
 <pubDate>Mon, 07 Dec 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
 <title>Morning digest — 2026-12-06</title>
+<description>HEIRLOOM: GPU accelerated reconstruction of single cell lineage trees from mitochondrial heteroplasmy — Summary: MitoDrift reconstructs single cell lineage trees from somatic mitochondrial DNA mutations with a Wright-Fisher hidden Markov tree. ⚠️ Sources unavailable: BioML Digest (automated).</description>
 <link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-12-06.md</link>
 <guid isPermaLink="false">2026-12-06</guid>
 <pubDate>Sun, 06 Dec 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
 <title>Morning digest — 2026-12-05</title>
+<description>TileSig enables rapid atlas-scale heatmap visualization of multi-omics data — Large omics matrices often exceed the resolution available in a heatmap.</description>
 <link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-12-05.md</link>
 <guid isPermaLink="false">2026-12-05</guid>
 <pubDate>Sat, 05 Dec 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
 <title>Morning digest — 2026-12-04</title>
+<description>A Generative Model for Synthesizing Single-Cell Proteomic Datasets for Dynamic Modeling of Cell Signaling Pathways — Motivation: Biological processes are dynamic and time-resolved cellular profiling is essential for understanding changes in cell states, signaling pathways and regulatory mechanisms during…</description>
 <link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-12-04.md</link>
 <guid isPermaLink="false">2026-12-04</guid>
 <pubDate>Fri, 04 Dec 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
 <title>Morning digest — 2026-12-02</title>
+<description>BioBench-Hard: Latch’s Latest Frontier Biology Benchmark — We first mapped all of our… ⚠️ Sources unavailable: BioML Digest (automated).</description>
 <link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-12-02.md</link>
 <guid isPermaLink="false">2026-12-02</guid>
 <pubDate>Wed, 02 Dec 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
 <title>Morning digest — 2026-12-01</title>
+<description>A self-evolving agentic AI system for spatial multi-omics analysis — Agentic AI systems have shown promising capability in bioinformatics and genomics analysis, however, their capacity is limited to automating standard pipelines for well-established assays and tasks.</description>
 <link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-12-01.md</link>
 <guid isPermaLink="false">2026-12-01</guid>
 <pubDate>Tue, 01 Dec 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
 <title>Morning digest — 2026-11-30</title>
+<description>Identification of HIV-1 infected cells in single-cell multiome datasets using Kraken2 — Detecting HIV-1-infected cells in single-cell sequencing studies is challenging primarily due to low transcriptional activity, scarcity of infected cells, and high viral genetic variability.</description>
 <link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-11-30.md</link>
 <guid isPermaLink="false">2026-11-30</guid>
 <pubDate>Mon, 30 Nov 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
 <title>Morning digest — 2026-11-29</title>
+<description>Instrument-specific learning improves de novo peptide sequencing from timsTOF spectra — Deep learning has substantially advanced de novo peptide sequencing, yet most models have been developed using Orbitrap mass spectra, limiting their ability to recover peptide sequence information…</description>
 <link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-11-29.md</link>
 <guid isPermaLink="false">2026-11-29</guid>
 <pubDate>Sun, 29 Nov 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
 <title>Morning digest — 2026-11-28</title>
+<description>GNEval: A Context-Specific Benchmark for Gene Network Inference with Single-Cell Foundation Models — Gene network (GN) inference plays a critical role in understanding gene relationships and their roles in biological functions and diseases. ⚠️ Sources unavailable: Watched.</description>
 <link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-11-28.md</link>
 <guid isPermaLink="false">2026-11-28</guid>
 <pubDate>Sat, 28 Nov 2026 00:00:00 +0000</pubDate>
 </item>
 <item>
 <title>Morning digest — 2026-11-27</title>
+<description>scRefine: hierarchical and contrastive learning for biologically faithful single-cell atlas integration and annotation — Single-cell RNA sequencing (scRNAseq) studies increasingly encompass diverse tissues, donors, disease contexts, and sequencing platforms, resulting in large-scale datasets characterized by…</description>
 <link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-11-27.md</link>
 <guid isPermaLink="false">2026-11-27</guid>
 <pubDate>Fri, 27 Nov 2026 00:00:00 +0000</pubDate>

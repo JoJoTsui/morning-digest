@@ -26,6 +26,8 @@
     // Keep this recognized-path vocabulary aligned with digest/papers.py.
     if (['doi.org', 'dx.doi.org', 'www.doi.org'].includes(hostname)) {
       doi = path.replace(/^\/+/, '').replace(/^doi\s*:\s*/i, '').trim();
+    } else if (['biomedcentral.com', 'link.springer.com'].includes(host) && ['/openurl', '/openurl/fulltext'].includes(path)) {
+      doi = (url.searchParams.get('doi') || url.searchParams.get('id') || '').replace(/^doi\s*:\s*/i, '').trim();
     } else if (host === 'biorxiv.org' || host === 'medrxiv.org') {
       match = path.match(/^\/content\/(10\.\d{4,9}\/.+?)(?:v\d+)?(?:\.full(?:\.pdf)?|\.abstract)?\/?$/);
     } else if (['nature.com', 'link.springer.com', 'link.springernature.com'].includes(host)) {
@@ -246,6 +248,13 @@
       for (let cursor = index + 1; cursor < end; cursor += 1) {
         const inner = tokens[cursor];
         if (inner.type === 'inline' && inner.children) {
+          // Remove literal inline formatting from older syndication titles.
+          let label = false;
+          for (const child of inner.children) {
+            if (child.type === 'link_open') label = true;
+            if (child.type === 'link_close') label = false;
+            if (label && child.type === 'text') child.content = child.content.replace(/<\/?(?:i|b|em|strong|sub|sup)>/gi, '');
+          }
           const sources = annotateSourceCredits(inner.children);
           annotateRawUrls(inner.children);
           credits.push.apply(credits, sources);
@@ -282,7 +291,8 @@
   // CSS paints a colour per data-line; a section with no match gets none.
   const LINES = [
     ['highlights', 'Highlights'],
-    ['research', 'Research', /Single-cell|Variants? &|Variant Calling|Immunotherapy|Bio × AI reading/i],
+    ['research', 'Research', /Single-cell|Variants? &|Variant Calling|Immunotherapy|Bio × AI reading|undated discoveries/i],
+    ['tools', 'Tools', /Tools & technology/i],
     ['learning', 'Learning', /Learning/i, 'courses'],
     ['jobs', 'Jobs', /Jobs, internships/i, 'boards'],
     ['github', 'GitHub', /GitHub|Watched|Organizations/i],
@@ -313,11 +323,53 @@
     return match ? match[0] : '';
   }
 
+  function connectHighlights(sections) {
+    const entries = new Map();
+    const highlights = [];
+    // Use the same parsed tokens for the static page and archived editions.
+    for (const section of sections) {
+      for (const block of section.blocks) {
+        let row;
+        for (const token of block) {
+          if (token.type === 'list_item_open') row = token;
+          if (!row || token.type !== 'inline') continue;
+          const key = row.attrGet('data-read-key');
+          if (key && section.highlight) highlights.push({ key, row, children: token.children });
+          else if (key) entries.set(key, { row, children: token.children });
+          row = null;
+        }
+      }
+    }
+    highlights.forEach(function ({ key, row, children }, index) {
+      const entry = entries.get(key);
+      const link = children.find(c => c.type === 'link_open');
+      if (!entry || !link) return;
+      if (index === 0) {
+        const start = children.findIndex(c => c.attrGet('class') === 'article-summary');
+        const end = children.findIndex((c, i) => i > start && c.type === 'span_close');
+        const meta = entry.children.findIndex(c => c.attrGet('class') === 'article-meta');
+        const title = entry.children.findIndex(c => c.type === 'link_close');
+        if (start >= 0 && end > start && title >= 0 && meta > title) {
+          // Show the lead's evidence in place when filtering hides Highlights.
+          entry.children.splice(title + 1, meta - title - 1, ...children.slice(start, end + 1));
+          entry.row.attrJoin('class', 'lead-reference');
+        }
+      } else if (!row.attrGet('data-source-id')) {
+        entry.row.attrSet('id', 'entry-' + index);
+        entry.row.attrSet('tabindex', '-1');
+        link.attrSet('href', '#entry-' + index);
+        const text = children[children.findIndex(c => c.type === 'link_close') + 1];
+        if (text?.type === 'text') text.content = text.content.replace(/^ — /, '');
+      }
+    });
+  }
+
   function renderEdition(markdown, renderer) {
     renderer = renderer || createMarkdownRenderer();
     const tokens = renderer.parse(markdown, {});
     annotateReadableItems(tokens);
     const intro = [];
+    const coverage = [];
     const notes = [];
     const sections = [];
     let current = intro;
@@ -336,6 +388,8 @@
         const section = { id: 'section-' + sections.length, title: text, blocks: [], highlight: /today[’']s highlights|bio\s*[×x]\s*ai highlights/i.test(text), wikipedia: /\bWikipedia\b|维基百科/i.test(text) };
         sections.push(section);
         current = section.blocks;
+      } else if (first.type === 'paragraph_open' && /^📡 /.test(text.trim())) {
+        coverage.push(text.trim().slice(3));
       } else if (first.type === 'paragraph_open' && (/^🗑️?/.test(text.trim()) ||
           (current === intro && /^☀️?\s*\*{0,2}Morning digest/.test(text.trim())))) {
         notes.push(block);
@@ -345,27 +399,31 @@
       }
       index = end;
     }
+    connectHighlights(sections);
     const renderBlocks = function (blocks) { return blocks.map(function (block) { return renderer.renderer.render(block, renderer.options, {}); }).join(''); };
     const renderSection = function (section) {
-      const count = section.blocks.reduce(function (total, block) {
-        const first = block[0];
-        if (first.type === 'bullet_list_open' || first.type === 'ordered_list_open') return total + block.filter(function (token) { return token.type === 'list_item_open' && token.level === first.level + 1; }).length;
-        return total + (['paragraph_open', 'blockquote_open', 'fence', 'code_block', 'table_open'].includes(first.type) ? 1 : 0);
-      }, 0);
+      const count = new Set(section.blocks.flat().filter(token => token.type === 'list_item_open')
+        .map(token => token.attrGet('data-read-key')).filter(Boolean)).size;
       const classes = (section.highlight ? 'highlights' : 'source-section') + (section.wikipedia ? ' wikipedia-section' : '') + ' prose';
       const entryLabel = /\bGitHub\b/i.test(section.title) ? ' grouped entries' : ' entries';
       const badge = section.highlight ? '' : '<span class="section-count" aria-label="' + count + entryLabel + '">' + count + '</span>';
       const attributed = section.blocks.some(function (block) { return block.some(function (token) { return token.type === 'list_item_open' && token.attrGet('data-source-id'); }); });
       return '<section class="' + classes + '" data-title="' + escapeHtml(section.title) + '" data-count="' + count + '"' + (attributed ? ' data-attributed="true"' : '') + ' aria-labelledby="' + section.id + '" data-line="' + lineOf(section) + '"><h2 id="' + section.id + '">' + escapeHtml(headingText(section.title)) + badge + '</h2>' + renderBlocks(section.blocks) + '</section>';
     };
-    const introduction = renderBlocks(intro);
+    const failures = coverage.length ? intro.filter(block => block[0].attrGet('class') === 'source-warning') : [];
+    const feedStatus = coverage.length ? '<details class="feed-status"><summary>' +
+      (failures.length ? '<strong>Partial coverage</strong> · ' : '') + escapeHtml(coverage[0]) +
+      '</summary>' + renderBlocks(failures) + coverage.slice(1).map(line => '<p>' + escapeHtml(line) + '</p>').join('') + '</details>' : '';
+    const introduction = renderBlocks(intro.filter(block => !failures.includes(block))) + feedStatus;
     return (introduction.trim() ? '<div class="edition-intro prose">' + introduction + '</div>' : '') +
       sections.filter(function (section) { return !section.wikipedia; }).map(renderSection).join('') +
-      (notes.length ? '<details class="selection-notes prose"><summary>Selection notes</summary>' + renderBlocks(notes) + '</details>' : '') +
+      (notes.length ? '<details class="selection-notes prose"><summary>Selection notes</summary>' +
+        '<p>Each paper counts once, including when highlighted. A grouped GitHub row counts once. The source totals below count individual items before grouping.</p>' +
+        renderBlocks(notes) + '</details>' : '') +
       sections.filter(function (section) { return section.wikipedia; }).map(renderSection).join('');
   }
 
-  if (typeof module === 'object' && module.exports) module.exports = { createMarkdownRenderer, renderEdition, escapeHtml, isSafeUrl, isValidDate, normalizeReadUrl, readKeyForItem, migrateReadMarks, loadReadMarks, orderLinksByPage };
+  if (typeof module === 'object' && module.exports) module.exports = { createMarkdownRenderer, renderEdition, escapeHtml, isSafeUrl, isValidDate, normalizeReadUrl, readKeyForItem, migrateReadMarks, loadReadMarks, orderLinksByPage, matchingEntries, markEditionRead };
   if (!root.document) return;
 
   const document = root.document;
@@ -374,7 +432,7 @@
   const state = {
     dates: [], selected: '', source: 'all', sections: [], sources: [], controller: null,
     request: 0, renderer: null, rendererPromise: null, editions: new Map(),
-    readMarks: {}, unreadOnly: false,
+    entries: new Map(), readMarks: {}, beforeMarkAll: null, unreadOnly: false,
   };
   const dateFormat = new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
   const shortDateFormat = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', timeZone: 'UTC' });
@@ -386,16 +444,12 @@
     const images = Array.from(element.querySelectorAll('img')).map(function (image) { return image.alt; }).join(' ');
     return normalized(element.textContent + ' ' + images);
   }
-  const creditsByRow = new WeakMap();
   function rowSources(row) {
-    if (creditsByRow.has(row)) return creditsByRow.get(row);
     const sources = new Map();
     row.querySelectorAll('a[data-source-credit]').forEach(function (link) {
       sources.set(link.dataset.sourceCredit, { id: 'source:' + link.dataset.sourceCredit, title: link.textContent });
     });
-    const credits = Array.from(sources.values());
-    creditsByRow.set(row, credits);
-    return credits;
+    return Array.from(sources.values());
   }
   function editionUrl(date) { const url = new URL(siteRoot); url.searchParams.set('date', date); return url; }
   function showStatus(message, error) {
@@ -444,6 +498,13 @@
     return Boolean(key) && Object.prototype.hasOwnProperty.call(state.readMarks, key);
   }
 
+  function markEditionRead(keys, marks) {
+    const updated = { ...marks };
+    const now = Date.now();
+    for (const key of keys) if (!Object.hasOwn(marks, key)) updated[key] = now;
+    return updated;
+  }
+
   function applyReadState(row) {
     const read = isRead(row.dataset.readKey);
     row.classList.toggle('is-read', read);
@@ -457,55 +518,50 @@
   }
 
   function updateReadControls() {
-    const rows = Array.from(byId('digest').querySelectorAll('.readable-item'));
-    const unread = new Set(rows.map(row => row.dataset.readKey).filter(key => !isRead(key))).size;
+    const unread = Array.from(state.entries.keys()).filter(key => !isRead(key)).length;
     const filter = byId('unread-filter');
     if (filter) {
       const count = filter.querySelector('.read-count');
       if (count) count.textContent = String(unread);
       filter.setAttribute('aria-label', 'Unread only (' + unread + ')');
       filter.setAttribute('aria-pressed', state.unreadOnly ? 'true' : 'false');
-      filter.disabled = rows.length === 0;
+      filter.disabled = state.entries.size === 0;
     }
     const markAll = byId('mark-all-read');
     if (markAll) {
       markAll.disabled = unread === 0;
-      markAll.textContent = unread ? 'Mark all read (' + unread + ')' : 'Mark all read';
+      markAll.textContent = 'Mark entire edition read' + (unread ? ' (' + unread + ')' : '');
     }
+    byId('undo-read').hidden = !state.beforeMarkAll;
   }
 
-  function decorateReadableItems() {
-    const rows = byId('digest').querySelectorAll('.source-section li[data-read-key], .highlights li[data-read-key]');
-    rows.forEach(function (row) {
-      if (row.dataset.searchText === undefined) row.dataset.searchText = searchableText(row);
-      if (!row.classList.contains('readable-item')) {
-        row.classList.add('readable-item');
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'read-toggle';
-        button.setAttribute('aria-pressed', 'false');
-        button.title = 'Mark as read';
-        button.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg>';
-        button.addEventListener('click', function (event) {
-          event.preventDefault();
-          event.stopPropagation();
-          setRead(row.dataset.readKey, !isRead(row.dataset.readKey));
-        });
-        row.append(button);
-      }
-      applyReadState(row);
+  function decorateReadableItem(row) {
+    row.dataset.searchText = searchableText(row);
+    row.classList.add('readable-item');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'read-toggle';
+    button.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg>';
+    button.addEventListener('click', function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      setRead(row.dataset.readKey, !isRead(row.dataset.readKey));
     });
-    updateReadControls();
+    row.append(button);
+    applyReadState(row);
   }
 
   function setRead(key, read) {
     if (!key) return;
-    if (read) state.readMarks[key] = Date.now();
-    else delete state.readMarks[key];
+    // An explicit choice after the bulk action must survive Undo.
+    const now = Date.now();
+    for (const marks of [state.readMarks, state.beforeMarkAll]) {
+      if (!marks) continue;
+      if (read) marks[key] = now;
+      else delete marks[key];
+    }
     saveReadMarks();
-    Array.from(byId('digest').querySelectorAll('.readable-item')).forEach(function (row) {
-      if (row.dataset.readKey === key) applyReadState(row);
-    });
+    state.entries.get(key).forEach(row => applyReadState(row.element));
     updateReadControls();
     applyFilters();
   }
@@ -577,32 +633,49 @@
   function hydrateEdition() {
     state.source = 'all';
     state.unreadOnly = false;
+    state.beforeMarkAll = null;
+    state.entries.clear();
     byId('search').value = '';
     state.sections = Array.from(byId('digest').querySelectorAll('.source-section, .highlights')).map(function (element) {
-      return { id: element.querySelector('h2').id, title: element.dataset.title, element: element, highlight: element.classList.contains('highlights'), attributed: element.dataset.attributed === 'true', count: Number(element.dataset.count) };
+      return { id: element.querySelector('h2').id, title: element.dataset.title, element, highlight: element.classList.contains('highlights') };
     });
     const sources = new Map();
-    state.sections.filter(function (section) { return !section.highlight; }).forEach(function (section) {
-      if (!section.attributed) {
-        sources.set(section.id, { id: section.id, title: section.title, count: section.count });
-        return;
+    for (const section of state.sections) {
+      const headings = [];
+      for (const block of section.element.children) {
+        if (block.matches('h2, h3, h4, h5, h6')) {
+          // Index the original heading without the changing count badge.
+          const level = Number(block.tagName.slice(1));
+          headings.length = level;
+          headings[level] = normalized(level === 2 ? section.title : block.textContent);
+          continue;
+        }
+        if (!block.matches('ul, ol')) continue;
+        for (const row of block.children) {
+          const key = row.dataset.readKey;
+          if (!key) continue;
+          decorateReadableItem(row);
+          const credits = section.highlight ? [] : rowSources(row);
+          if (!section.highlight && !credits.length) credits.push({ id: section.id, title: section.title });
+          for (const source of credits) {
+            if (!sources.has(source.id)) sources.set(source.id, { ...source, keys: new Set() });
+            sources.get(source.id).keys.add(key);
+          }
+          const text = headings.concat(row.dataset.searchText).join('\n');
+          if (!state.entries.has(key)) state.entries.set(key, []);
+          state.entries.get(key).push({ element: row, highlight: section.highlight, text, sources: credits });
+        }
       }
-      section.element.querySelectorAll('li[data-source-id]').forEach(function (row) {
-        rowSources(row).forEach(function (source) {
-          if (!sources.has(source.id)) sources.set(source.id, { id: source.id, title: source.title, count: 0 });
-          sources.get(source.id).count += 1;
-        });
-      });
-    });
+    }
     state.sources = Array.from(sources.values());
     const status = byId('edition-status');
     if (status) {
-      const entries = state.sections.reduce(function (total, section) { return total + section.count; }, 0);
+      const entries = state.entries.size;
       status.textContent = entries + (entries === 1 ? ' entry' : ' entries') + ' · ' +
         state.sections.length + (state.sections.length === 1 ? ' section' : ' sections');
       status.hidden = false;
     }
-    decorateReadableItems();
+    updateReadControls();
     renderFilters();
     applyFilters();
   }
@@ -629,7 +702,7 @@
     filters.replaceChildren();
     filters.add(new Option('All sources', 'all'));
     state.sources.forEach(function (source) {
-      filters.add(new Option(headingText(source.title) + ' (' + source.count + ')', source.id));
+      filters.add(new Option(headingText(source.title) + ' (' + source.keys.size + ')', source.id));
     });
     byId('reading-controls').hidden = false;
   }
@@ -687,48 +760,43 @@
       if (link === current && !link.hasAttribute('aria-current')) link.setAttribute('aria-current', 'location');
       if (link !== current) link.removeAttribute('aria-current');
     }
-    // Where the strip scrolls, the current tab has to be in view. Only the
-    // strip moves; the page keeps the scroll position the reader chose.
-    if (current && nav.scrollWidth > nav.clientWidth) {
-      const strip = nav.getBoundingClientRect();
-      const box = current.getBoundingClientRect();
-      if (box.left < strip.left || box.right > strip.right) {
-        nav.scrollLeft += (box.left + box.width / 2) - (strip.left + strip.width / 2);
-      }
-    }
   }
 
-  function filterSection(section, query, selectedSource) {
-    const children = Array.from(section.children);
-    const headings = [];
-    let visible = 0;
-    children.forEach(function (element) {
-      if (element.matches('h1, h2, h3, h4, h5, h6')) {
-        const level = Number(element.tagName.slice(1));
-        while (headings.length && headings[headings.length - 1].level >= level) headings.pop();
-        // Source headings include a count badge. Match the original title so
-        // a numeric query cannot select every entry just because of that count.
-        const title = level === 2 && section.dataset.title !== undefined ? section.dataset.title : element.textContent;
-        headings.push({ level: level, matches: normalized(title).includes(query) });
-        element.hidden = false;
-        return;
+  function matchingEntries(entries, query, source, readMarks) {
+    const matches = new Map();
+    for (const [key, rows] of entries) {
+      if (readMarks && Object.hasOwn(readMarks, key)) continue;
+      if (query && !rows.some(row => row.text.includes(query))) continue;
+      const eligible = source === 'all' ? rows : rows.filter(row => row.sources.some(credit => credit.id === source));
+      // A pointer may carry the matching phrase. Prefer its full destination,
+      // but keep standalone highlights from older editions searchable.
+      const result = eligible.find(row => !row.highlight && row.text.includes(query)) ||
+        eligible.find(row => !row.highlight) || eligible[0];
+      if (result) matches.set(key, result);
+    }
+    return matches;
+  }
+
+  function filterSection(section, matches) {
+    const children = Array.from(section.element.children);
+    const visible = new Set();
+    for (const block of children) {
+      if (block.matches('h1, h2, h3, h4, h5, h6')) continue;
+      if (!block.matches('ul, ol')) {
+        block.hidden = Boolean(matches);
+        continue;
       }
-      const needle = headings.some(function (heading) { return heading.matches; }) ? '' : query;
-      if (element.matches('ul, ol')) {
-        let matchingItems = 0;
-        Array.from(element.children).forEach(function (item) {
-          const read = state.unreadOnly && item.classList.contains('readable-item') && isRead(item.dataset.readKey);
-          const wrongSource = selectedSource && !rowSources(item).some(function (source) { return source.id === selectedSource; });
-          item.hidden = Boolean(wrongSource) || read || (Boolean(needle) && !searchableText(item).includes(needle));
-          if (!item.hidden) matchingItems += 1;
-        });
-        element.hidden = matchingItems === 0;
-        visible += matchingItems;
-      } else {
-        element.hidden = Boolean(selectedSource) || (Boolean(needle) && !searchableText(element).includes(needle));
-        if (!element.hidden && (element.textContent.trim() || element.querySelector('img'))) visible += 1;
+      let any = false;
+      for (const row of block.children) {
+        const key = row.dataset.readKey;
+        row.hidden = Boolean(matches) && matches.get(key)?.element !== row;
+        if (!row.hidden) {
+          any = true;
+          if (key) visible.add(key);
+        }
       }
-    });
+      block.hidden = !any;
+    }
     children.forEach(function (element, index) {
       if (!element.matches('h3, h4, h5, h6')) return;
       const level = Number(element.tagName.slice(1));
@@ -740,48 +808,56 @@
       }
       element.hidden = !hasContent;
     });
-    return visible;
+    section.element.hidden = Boolean(matches) && !visible.size;
+    const badge = section.element.querySelector('.section-count');
+    if (badge) {
+      badge.textContent = String(visible.size);
+      const grouped = /\bGitHub\b/i.test(section.title) ? ' grouped' : '';
+      badge.setAttribute('aria-label', visible.size + grouped + (visible.size === 1 ? ' entry' : ' entries'));
+    }
   }
 
   function applyFilters() {
     const query = normalized(byId('search').value);
-    let visibleEntries = 0;
-    const visibleSources = new Set();
-    state.sections.forEach(function (section) {
-      const selectedSource = state.source.startsWith('source:') ? state.source : '';
-      const allowed = state.source === 'all' || section.id === state.source || (!section.highlight && section.attributed && Boolean(selectedSource));
-      const matches = allowed ? filterSection(section.element, query, section.attributed ? selectedSource : '') : 0;
-      section.element.hidden = !allowed || matches === 0;
-      if (!section.element.hidden) {
-        visibleEntries += matches;
-        if (!section.highlight) {
-          if (section.attributed) section.element.querySelectorAll('li[data-source-id]').forEach(function (row) {
-            if (!row.hidden) rowSources(row).forEach(function (source) { if (state.source === 'all' || state.source === source.id) visibleSources.add(source.id); });
-          });
-          else visibleSources.add(section.id);
-        }
-      }
-    });
-    const intro = byId('digest').querySelector('.edition-intro');
-    let introMatches = 0;
-    if (intro) {
-      introMatches = filterSection(intro, query);
-      intro.hidden = state.source !== 'all' || introMatches === 0;
-    }
-    const notes = byId('digest').querySelector('.selection-notes');
-    if (notes) notes.hidden = state.source !== 'all' || (Boolean(query) && !normalized(notes.textContent).includes(query));
-    renderContents();
-    byId('filters').classList.toggle('active', state.source !== 'all');
     const filtering = Boolean(query) || state.source !== 'all' || state.unreadOnly;
-    const sourceLabel = state.source === 'all' ? visibleSources.size + (visibleSources.size === 1 ? ' source' : ' sources') : headingText(state.sources.find(source => source.id === state.source).title);
-    byId('filter-summary').textContent = filtering ? visibleEntries + ' matching ' + (visibleEntries === 1 ? 'entry' : 'entries') + ' · ' + sourceLabel : '';
+    const matches = filtering ? matchingEntries(state.entries, query, state.source, state.unreadOnly ? state.readMarks : null) : null;
+    byId('digest').classList.toggle('is-filtering', filtering);
+    for (const section of state.sections) filterSection(section, matches);
+    const notes = byId('digest').querySelector('.selection-notes');
+    if (notes) notes.hidden = filtering;
+    byId('filters').classList.toggle('active', state.source !== 'all');
+    byId('clear-source').hidden = state.source === 'all';
+    const summary = byId('filter-summary');
+    if (matches) {
+      const source = state.sources.find(source => source.id === state.source);
+      const count = new Set(Array.from(matches.values()).flatMap(row => row.sources.map(credit => credit.id))).size;
+      const label = source ? headingText(source.title) : count + (count === 1 ? ' source' : ' sources');
+      summary.textContent = matches.size + ' matching ' + (matches.size === 1 ? 'entry' : 'entries') + ' · ' + label;
+    } else {
+      summary.textContent = '';
+    }
     const noResults = byId('no-results');
     noResults.textContent = state.unreadOnly
-      ? 'No unread entries match this view. Turn off Unread only to see everything.'
+      ? 'No unread entries match this view. Turn off Unread to include read entries.'
       : 'No matching entries in this edition. Try another search or source.';
-    const introIsResult = !state.unreadOnly && state.source === 'all' && introMatches > 0;
-    const notesAreResult = !state.unreadOnly && notes && !notes.hidden;
-    noResults.hidden = !filtering || visibleEntries > 0 || introIsResult || notesAreResult;
+    noResults.hidden = !matches || matches.size > 0;
+    renderContents();
+  }
+
+  function changeSource(source) {
+    state.source = source;
+    byId('source-filters').value = source;
+    byId('filters').open = false;
+    byId('filters').querySelector('summary').focus({ preventScroll: true });
+    showFilterResults();
+  }
+
+  function showFilterResults() {
+    applyFilters();
+    const first = state.sections.find(section => !section.element.hidden);
+    const target = first ? byId(first.id) : byId('no-results');
+    const bar = byId('contents').parentElement;
+    root.scrollBy(0, target.getBoundingClientRect().top - bar.offsetHeight - 16);
   }
 
   function updateEditionHeading(date) {
@@ -812,6 +888,9 @@
     byId('digest').replaceChildren();
     byId('contents').hidden = true;
     byId('reading-controls').hidden = true;
+    byId('filter-summary').textContent = '';
+    byId('clear-source').hidden = true;
+    byId('edition-status').hidden = true;
     byId('no-results').hidden = true;
     byId('markdown-link').hidden = true;
     byId('digest').setAttribute('aria-busy', 'true');
@@ -868,37 +947,47 @@
       });
     }
     byId('source-filters').addEventListener('change', function (event) {
-      state.source = event.target.value;
-      byId('filters').open = false;
-      byId('filters').querySelector('summary').focus();
-      applyFilters();
+      changeSource(event.target.value);
     });
+    byId('clear-source').addEventListener('click', () => changeSource('all'));
     byId('reset').addEventListener('click', function () {
-      byId('filters').open = false;
-      hydrateEdition();
-      byId('search').focus();
+      byId('search').value = '';
+      state.unreadOnly = false;
+      updateReadControls();
+      changeSource('all');
+      byId('search').focus({ preventScroll: true });
     });
     byId('date-form').hidden = false;
     byId('date-form').addEventListener('submit', function (event) { event.preventDefault(); navigate(byId('edition-date').value); });
     byId('unread-filter').addEventListener('click', function () {
       state.unreadOnly = !state.unreadOnly;
       updateReadControls();
-      applyFilters();
+      showFilterResults();
     });
-    byId('mark-all-read').addEventListener('click', function () {
-      const now = Date.now();
-      const keys = new Set(Array.from(byId('digest').querySelectorAll('.readable-item')).map(function (row) { return row.dataset.readKey; }));
-      keys.forEach(function (key) { if (key) state.readMarks[key] = now; });
+    function updateEditionMarks() {
       saveReadMarks();
-      Array.from(byId('digest').querySelectorAll('.readable-item')).forEach(applyReadState);
+      byId('digest').querySelectorAll('.readable-item').forEach(applyReadState);
       updateReadControls();
       applyFilters();
+    }
+    byId('mark-all-read').addEventListener('click', function () {
+      state.beforeMarkAll = state.readMarks;
+      state.readMarks = markEditionRead(state.entries.keys(), state.readMarks);
+      updateEditionMarks();
+      byId('undo-read').focus({ preventScroll: true });
+    });
+    byId('undo-read').addEventListener('click', function () {
+      state.readMarks = state.beforeMarkAll;
+      state.beforeMarkAll = null;
+      updateEditionMarks();
+      const markAll = byId('mark-all-read');
+      (markAll.disabled ? byId('reset') : markAll).focus({ preventScroll: true });
     });
     byId('digest').addEventListener('click', markReadFromLink);
     byId('digest').addEventListener('auxclick', function (event) {
       if (event.button === 1) markReadFromLink(event);
     });
-    byId('search').addEventListener('input', applyFilters);
+    byId('search').addEventListener('input', showFilterResults);
     root.addEventListener('scroll', markCurrentSection, { passive: true });
     root.addEventListener('hashchange', markCurrentSection);
     byId('courses').addEventListener('toggle', markCurrentSection);
