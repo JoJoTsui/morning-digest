@@ -6,6 +6,13 @@
 <description>Daily multi-source digest</description>
 <atom:link href="https://raw.githubusercontent.com/JoJoTsui/morning-digest/HEAD/feed.xml" rel="self" type="application/rss+xml"/>
 <item>
+<title>Morning digest — 2026-12-29</title>
+<description>Calibrated Shrinkage Pooling and Transfer Boundaries for Zero-Shot CRISPRi Perturbation Prediction — Calibrated shrinkage pooling (CPOOL/Tether) around a shared cross-target response drove most zero-shot CRISPRi accuracy gains, though negative split-half reliability and metric traps limit evaluation. Reading feeds · 8 published · 8 already seen · 6 filtered</description>
+<link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-12-29.md</link>
+<guid isPermaLink="false">2026-12-29</guid>
+<pubDate>Tue, 29 Dec 2026 00:00:00 +0000</pubDate>
+</item>
+<item>
 <title>Morning digest — 2026-12-28</title>
 <description>Identification of tumor type-specific transcriptomic biomarkers for predicting response to immune checkpoint inhibitor in solid tumors. — Analyzing eight RNA sequencing datasets across four cancer types, this study found PDCD1 outperformed CD274 as a predictive biomarker in non-small cell lung cancer. Reading feeds · 6 published · 8 already seen · 8 filtered</description>
 <link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-12-28.md</link>
@@ -207,13 +214,6 @@
 <link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-11-29.md</link>
 <guid isPermaLink="false">2026-11-29</guid>
 <pubDate>Sun, 29 Nov 2026 00:00:00 +0000</pubDate>
-</item>
-<item>
-<title>Morning digest — 2026-11-28</title>
-<description>GNEval: A Context-Specific Benchmark for Gene Network Inference with Single-Cell Foundation Models — Gene network (GN) inference plays a critical role in understanding gene relationships and their roles in biological functions and diseases. ⚠️ Sources unavailable: Watched.</description>
-<link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-11-28.md</link>
-<guid isPermaLink="false">2026-11-28</guid>
-<pubDate>Sat, 28 Nov 2026 00:00:00 +0000</pubDate>
 </item>
 </channel>
 </rss>
