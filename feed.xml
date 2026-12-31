@@ -6,6 +6,13 @@
 <description>Daily multi-source digest</description>
 <atom:link href="https://raw.githubusercontent.com/JoJoTsui/morning-digest/HEAD/feed.xml" rel="self" type="application/rss+xml"/>
 <item>
+<title>Morning digest — 2026-12-31</title>
+<description>CellPerturb-Audit: A Validated Four-Layer Framework and Reliability Audit of Cellular Perturbation Models Across External Human Perturb-seq Cohorts — Preprint CellPerturb-Audit evaluates perturbation models across three human Perturb-seq cohorts, finding Ridge's signed precision was perturbation-independent and no decoder improved Pearson r over context R5. Reading feeds · 8 published · 9 already seen · 5 filtered</description>
+<link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-12-31.md</link>
+<guid isPermaLink="false">2026-12-31</guid>
+<pubDate>Thu, 31 Dec 2026 00:00:00 +0000</pubDate>
+</item>
+<item>
 <title>Morning digest — 2026-12-30</title>
 <description>Why Summary-Statistic-Based Models Lead in Perturbation Prediction: Data Heterogeneity and Cross-Context Similarity — A preprint analysis finds summary-statistic models leverage shared cross-context similarities, while predicting cell-line-specific residual poorly; an eight-parameter similarity transfer matched state-of-the-art across 13 metrics. Reading feeds · 5 published · 10 already seen · 7 filtered</description>
 <link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-12-30.md</link>
@@ -207,13 +214,6 @@
 <link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-12-01.md</link>
 <guid isPermaLink="false">2026-12-01</guid>
 <pubDate>Tue, 01 Dec 2026 00:00:00 +0000</pubDate>
-</item>
-<item>
-<title>Morning digest — 2026-11-30</title>
-<description>Identification of HIV-1 infected cells in single-cell multiome datasets using Kraken2 — Detecting HIV-1-infected cells in single-cell sequencing studies is challenging primarily due to low transcriptional activity, scarcity of infected cells, and high viral genetic variability.</description>
-<link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-11-30.md</link>
-<guid isPermaLink="false">2026-11-30</guid>
-<pubDate>Mon, 30 Nov 2026 00:00:00 +0000</pubDate>
 </item>
 </channel>
 </rss>
