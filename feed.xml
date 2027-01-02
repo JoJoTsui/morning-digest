@@ -6,6 +6,13 @@
 <description>Daily multi-source digest</description>
 <atom:link href="https://raw.githubusercontent.com/JoJoTsui/morning-digest/HEAD/feed.xml" rel="self" type="application/rss+xml"/>
 <item>
+<title>Morning digest — 2027-01-02</title>
+<description>Cleo: Reconstruction of enhancer-based gene regulatory networks from multi-sample single-cell multiomics data augmented by prior knowledge — This preprint presents Cleo, which reconstructs enhancer-based gene regulatory networks from multi-sample single-cell multiomics using modified graphical ridge and prior knowledge, applied to monocyte and beta-cell data. Reading feeds · 5 published · 11 already seen · 6 filtered</description>
+<link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2027-01-02.md</link>
+<guid isPermaLink="false">2027-01-02</guid>
+<pubDate>Sat, 02 Jan 2027 00:00:00 +0000</pubDate>
+</item>
+<item>
 <title>Morning digest — 2027-01-01</title>
 <description>dbVisuals: interactive, database-backed visualization of spatial omics data — This preprint presents dbVisuals, a database-backed interactive visualization workspace extending dbverse, reporting median plot startup 11.3-fold faster than ggplot2 on 20 million synthetic points. Reading feeds · 8 published · 10 already seen · 5 filtered</description>
 <link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2027-01-01.md</link>
@@ -207,13 +214,6 @@
 <link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-12-04.md</link>
 <guid isPermaLink="false">2026-12-04</guid>
 <pubDate>Fri, 04 Dec 2026 00:00:00 +0000</pubDate>
-</item>
-<item>
-<title>Morning digest — 2026-12-02</title>
-<description>BioBench-Hard: Latch’s Latest Frontier Biology Benchmark — We first mapped all of our… ⚠️ Sources unavailable: BioML Digest (automated).</description>
-<link>https://github.com/JoJoTsui/morning-digest/blob/HEAD/editions/2026-12-02.md</link>
-<guid isPermaLink="false">2026-12-02</guid>
-<pubDate>Wed, 02 Dec 2026 00:00:00 +0000</pubDate>
 </item>
 </channel>
 </rss>
